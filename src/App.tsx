@@ -728,6 +728,18 @@ export default function App() {
     setSimilarMovies([]);
   };
 
+  useEffect(() => {
+    if (!isDetailOpen) return;
+    if (!window.history.state?.cinexDetail) {
+      window.history.pushState({ ...window.history.state, cinexDetail: true }, "");
+    }
+    const onPopState = () => {
+      closeDetail();
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [isDetailOpen]);
+
   const closeTrailerModal = useCallback(() => {
     setTrailerModalOpen(false);
     setTrailerModalUrl(null);
