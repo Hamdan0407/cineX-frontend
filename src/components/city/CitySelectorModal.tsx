@@ -35,7 +35,7 @@ export function CitySelectorModal({
   listLoading = false,
   listError = "",
   onRetryList,
-  required = false,
+  required: _required = false,
 }: CitySelectorModalProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchLoading, setSearchLoading] = useState(false);
@@ -53,6 +53,15 @@ export function CitySelectorModal({
   const hasUnlistedResult = searchResults.some((city) => city.cinexAvailable === false);
   const selectedCityUnlisted =
     resolveCityAvailabilityStatus(cityDisplays, currentCity) === "no-theatres";
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
 
   useEffect(() => {
     if (!open) {
@@ -113,7 +122,7 @@ export function CitySelectorModal({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       className="modal-overlay active"
-      onClick={required ? undefined : onClose}
+      onClick={onClose}
       role="presentation"
     >
       <motion.div
@@ -133,11 +142,9 @@ export function CitySelectorModal({
               Choose your city to see movies, theatres and showtimes near you.
             </p>
           </div>
-          {!required && (
-            <button type="button" className="btn-close-modal" onClick={onClose} aria-label="Close city selector">
-              <X size={16} />
-            </button>
-          )}
+          <button type="button" className="btn-close-modal" onClick={onClose} aria-label="Close city selector">
+            <X size={16} />
+          </button>
         </div>
 
         <label className="city-modal-search" htmlFor="city-search-input">

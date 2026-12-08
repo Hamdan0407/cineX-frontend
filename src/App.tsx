@@ -1892,7 +1892,7 @@ export default function App() {
         </Routes>
       </main>
 
-      <CouponRedeemModal open={couponOpen} isSignedIn={isSignedIn} onClose={dismissCoupon} onSignIn={openSignIn} onRedeemed={completeCouponRedemption} />
+      <CouponRedeemModal open={couponOpen && !cityModalOpen} isSignedIn={isSignedIn} onClose={dismissCoupon} onSignIn={openSignIn} onRedeemed={completeCouponRedemption} />
       <TrailerModal
         open={trailerModalOpen}
         title={trailerModalTitle}
@@ -2385,7 +2385,9 @@ export default function App() {
                   <span className="cx-ticket-vip">VIP SCREENING</span>
                 </div>
                 <div className="cx-ticket-movie">
-                  <img src={resolveMediaUrl(lastBooking.posterPath, "poster")} alt="" style={{ width: 60, borderRadius: 8 }} />
+                  {resolveMediaUrl(lastBooking.posterPath, "poster") ? (
+                    <img src={resolveMediaUrl(lastBooking.posterPath, "poster")} alt="" style={{ width: 60, borderRadius: 8 }} />
+                  ) : null}
                   <div>
                     <div style={{ fontWeight: 800, fontSize: "1.1rem", textTransform: "uppercase" }}>{lastBooking.movieTitle}</div>
                     <div style={{ fontSize: ".75rem", color: "var(--text2)", marginTop: ".25rem" }}>
@@ -2396,7 +2398,9 @@ export default function App() {
                     ) : null}
                   </div>
                 </div>
-                <img className="cx-ticket-qr" src={lastBooking.ticketQrUrl || (lastBooking.ticketToken ? `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(lastBooking.ticketToken)}` : "")} alt="QR" />
+                {(lastBooking.ticketQrUrl || lastBooking.ticketToken) ? (
+                  <img className="cx-ticket-qr" src={lastBooking.ticketQrUrl || `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(lastBooking.ticketToken || "")}`} alt="QR" />
+                ) : null}
                 <div className="cx-ticket-grid">
                   <div><span>THEATRE</span>{lastBooking.theatreName}</div>
                   <div><span>SCREEN</span>{lastBooking.screenName || "Screen"}</div>
@@ -2450,7 +2454,9 @@ export default function App() {
                   <h3>Order Summary</h3>
                   <div className="cx-order-movie">
                     <div className="cx-order-poster">
-                      <img src={resolveMediaUrl(currentMovie?.poster_path, "poster")} alt="" />
+                      {resolveMediaUrl(currentMovie?.poster_path, "poster") ? (
+                        <img src={resolveMediaUrl(currentMovie?.poster_path, "poster")} alt="" />
+                      ) : null}
                     </div>
                     <div>
                       <div className="cx-order-title">{currentMovie?.title}</div>
