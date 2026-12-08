@@ -574,8 +574,14 @@ export default function App() {
   );
 
   const homeLanguageOptions = useMemo(
-    () => getAvailableMovieLanguages(moviesNowPlaying),
-    [moviesNowPlaying],
+    () => [
+      { code: "en", label: "English" },
+      { code: "hi", label: "Hindi" },
+      { code: "ta", label: "Tamil" },
+      { code: "te", label: "Telugu" },
+      { code: "kn", label: "Kannada" },
+    ],
+    [],
   );
 
   const bookableCountInCity = cityBookableTmdbIds.size;
