@@ -38,14 +38,25 @@ export function TrailerModal({ open, title, playbackUrl, onClose }: TrailerModal
         </div>
         <div className="trailer-modal-body">
           {playbackUrl ? (
-            <video
-              key={playbackUrl}
-              className="trailer-modal-video"
-              src={playbackUrl}
-              controls
-              playsInline
-              preload="auto"
-            />
+            playbackUrl.includes("youtube-nocookie.com/embed/") || playbackUrl.includes("youtube.com/embed/") ? (
+              <iframe
+                key={playbackUrl}
+                className="trailer-modal-video"
+                src={playbackUrl}
+                title={`${title} trailer`}
+                allow="autoplay; encrypted-media"
+                allowFullScreen
+              />
+            ) : (
+              <video
+                key={playbackUrl}
+                className="trailer-modal-video"
+                src={playbackUrl}
+                controls
+                playsInline
+                preload="auto"
+              />
+            )
           ) : (
             <p className="trailer-modal-unavailable">Trailer is not available for this title.</p>
           )}
