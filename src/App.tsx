@@ -8,6 +8,7 @@ import { FeaturePage } from "./pages/FeaturePage";
 import { WishlistPage } from "./pages/WishlistPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { WalletPage } from "./pages/WalletPage";
+import { AllMoviesPage } from "./pages/AllMoviesPage";
 import { CouponRedeemModal } from "./components/CouponRedeemModal";
 import { useWishlist } from "./utils/useWishlist";
 import { CinexToaster } from "./components/CinexToaster";
@@ -50,6 +51,8 @@ import {
   getDirectors,
   getCrewByJobs,
   getLangLabel,
+  getAvailableMovieLanguages,
+  filterMoviesByLanguage,
   getReleaseYear,
   getProductionCountries,
   extractTmdbGenres,
@@ -183,7 +186,6 @@ export default function App() {
   const [cityCatalogLoading, setCityCatalogLoading] = useState(false);
   const [cityCatalogError,   setCityCatalogError]   = useState("");
   const [cityListError,      setCityListError]      = useState("");
-  const [cityLanguages,   setCityLanguages]   = useState<string[]>([]);
   const [detailLanguages, setDetailLanguages] = useState<string[]>([]);
   const [cityModalOpen,   setCityModalOpen]   = useState(() => !localStorage.getItem("cinex_city"));
   const [isAdminOpen,     setIsAdminOpen]     = useState(false);
@@ -273,18 +275,15 @@ export default function App() {
     ])
       .then(([availabilityResult, bookableResult]) => {
         let tmdbIds: number[] = [];
-        let languages: string[] = [];
 
         if (availabilityResult.status === "fulfilled") {
           tmdbIds = availabilityResult.value.data?.tmdbIds || [];
-          languages = availabilityResult.value.data?.languages || [];
           // Pre-fetch showtimes in the background so opening movie detail displays instantly
           tmdbIds.forEach((id) => {
             fetchShowsForTmdbMovie(Number(id), city).catch(() => {});
           });
         }
         setCityBookableTmdbIds(new Set(tmdbIds.map((id) => Number(id))));
-        setCityLanguages(languages);
 
         const meta: Record<number, BookableMovieDto> = {};
         if (bookableResult.status === "fulfilled" && Array.isArray(bookableResult.value)) {
@@ -304,7 +303,6 @@ export default function App() {
         setCityCatalogError(`Unable to load shows for ${city}. Please try again.`);
         setCityBookableTmdbIds(new Set());
         setCityBookableMeta({});
-        setCityLanguages([]);
       })
       .finally(() => setCityCatalogLoading(false));
   }, []);
@@ -450,9 +448,9 @@ export default function App() {
 
   useEffect(() => {
     if (!cityBootstrapLoading && currentCity) {
-      fetchCityCinemaData(currentCity, homeScreeningLang);
+      fetchCityCinemaData(currentCity);
     }
-  }, [cityBootstrapLoading, currentCity, homeScreeningLang, fetchCityCinemaData]);
+  }, [cityBootstrapLoading, currentCity, fetchCityCinemaData]);
 
   useEffect(() => {
     fetchAllMovies();
@@ -561,14 +559,24 @@ export default function App() {
     }
   }, [isLoaded, user?.id, fetchUserBookings]);
 
-  const nowShowingMovies = useMemo(() => {
+  const allNowShowingMovies = useMemo(() => {
     return buildNowShowingDisplay(
       moviesNowPlaying,
       cityBookableTmdbIds,
       cityBookableMeta,
-      homeScreeningLang
+      "all"
     );
-  }, [moviesNowPlaying, cityBookableTmdbIds, cityBookableMeta, homeScreeningLang]);
+  }, [moviesNowPlaying, cityBookableTmdbIds, cityBookableMeta]);
+
+  const nowShowingMovies = useMemo(
+    () => filterMoviesByLanguage(allNowShowingMovies, homeScreeningLang),
+    [allNowShowingMovies, homeScreeningLang],
+  );
+
+  const homeLanguageOptions = useMemo(
+    () => getAvailableMovieLanguages(moviesNowPlaying),
+    [moviesNowPlaying],
+  );
 
   const bookableCountInCity = cityBookableTmdbIds.size;
 
@@ -1708,35 +1716,17 @@ export default function App() {
                           >
                             All Languages
                           </button>
-                          {cityLanguages.map((lang) => (
+                          {homeLanguageOptions.map(({ code, label }) => (
                             <button
-                              key={lang}
-                              className={`cx-filter-btn ${homeScreeningLang === lang ? "active" : ""}`}
-                              onClick={() => setHomeScreeningLang(lang)}
+                              key={code}
+                              className={`cx-filter-btn ${homeScreeningLang === code ? "active" : ""}`}
+                              onClick={() => setHomeScreeningLang(code)}
                             >
-                              {lang}
+                              {label}
                             </button>
                           ))}
                         </div>
-                        <button
-                          type="button"
-                          className="cx-see-all-link"
-                          onClick={() => setHomeScreeningLang("all")}
-                          style={{
-                            color: "#FF3D5A",
-                            fontSize: "0.92rem",
-                            fontWeight: 600,
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "0.15rem",
-                            cursor: "pointer",
-                            background: "none",
-                            border: "none",
-                            padding: 0
-                          }}
-                        >
-                          See All &rsaquo;
-                        </button>
+                        <Link to="/movies" className="cx-see-all-link">See All &rsaquo;</Link>
                       </div>
                     </div>
                     <MovieCarousel ariaLabel={`Now showing movies in ${currentCity}`}>
@@ -1772,7 +1762,7 @@ export default function App() {
                       {!loading && currentCity && !cityHasNoTheatres && moviesNowPlaying.length > 0
                         && homeScreeningLang !== "all" && nowShowingMovies.length === 0 && (
                         <p className="cx-empty-msg">
-                          No CineX showtimes in {homeScreeningLang} for {currentCity}.
+                          No movies currently showing in {getLangLabel(homeScreeningLang)}.
                         </p>
                       )}
                       {!loading && nowShowingMovies.map((m) => (
@@ -1843,7 +1833,7 @@ export default function App() {
               </>
             )
           } />
-          <Route path="/movies" element={<Navigate to="/" replace />} />
+          <Route path="/movies" element={<AllMoviesPage movies={allNowShowingMovies} onSelectMovie={handleMovieClick} isWishlisted={isWishlisted} onToggleWishlist={toggleWishlist} />} />
           <Route path="/stream" element={<FeaturePage title="Stream & OTT Live" category="4K Ultra HD Streaming" icon={<Tv className="w-10 h-10 text-[#FF3D5A]" />} description="Stream premier blockbusters, CineX Originals, and live TV broadcasts directly in 4K HDR with Dolby Atmos sound." previewItems={[
             { title: "CineX Originals Vault", subtitle: "Exclusive award-winning web series and movies", badge: "4K HDR", tag: "Dolby Atmos" },
             { title: "Live Sports Broadcasts", subtitle: "Watch Premier League and IPL live matches with interactive stats", badge: "Live 60fps", tag: "Sports" },

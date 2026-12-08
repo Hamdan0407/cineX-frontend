@@ -41,6 +41,13 @@ main{display:block;position:relative;z-index:0}
 .cx-mobile-search .cx-search{max-width:none}
 .cx-movie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:1rem}
 .cx-empty-state{color:var(--text2);padding:2rem 0;font-size:.95rem;text-align:center}
+.cx-all-movies-title{margin:0;color:var(--text);font-size:1.7rem;font-weight:800;letter-spacing:-.02em}
+.cx-all-movies-subtitle{margin:.3rem 0 0;color:var(--text2);font-size:.9rem}
+.cx-see-all-link{color:#FF3D5A;font-size:.92rem;font-weight:600;display:inline-flex;align-items:center;gap:.15rem;text-decoration:none}
+.cx-see-all-link:hover{color:#ff7085}
+.cx-all-movies-more{display:flex;justify-content:center;padding:2rem 0 .5rem}
+.cx-load-more-btn{border:1px solid var(--coral);border-radius:var(--radius);background:var(--coral-dim);color:var(--coral);padding:.65rem 1.15rem;font-weight:700;cursor:pointer}
+.cx-load-more-btn:hover{background:var(--coral);color:var(--accent-text)}
 .cx-header-actions{display:flex;align-items:center;gap:1rem;margin-left:auto}
 .cx-location{display:flex;align-items:center;gap:.35rem;font-size:.85rem;color:var(--text2);transition:color var(--transition)}
 .cx-location:hover{color:var(--text)}
@@ -574,4 +581,3 @@ main{display:block;position:relative;z-index:0}
   .detail-page-body{padding:0 .85rem 2rem}
   .theatre-card{padding:1rem;gap:1rem}
 }
-

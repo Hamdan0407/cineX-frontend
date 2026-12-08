@@ -82,6 +82,45 @@ export const LANG_LABEL: Record<string, string> = {
 
 export const getLangLabel = (code: string) => LANG_LABEL[code] ?? code.toUpperCase();
 
+type MovieLanguageSource = {
+  original_language?: unknown;
+  spoken_languages?: unknown;
+};
+
+const normalizeLanguageCode = (value: unknown): string | null => {
+  if (typeof value !== "string") return null;
+  const code = value.trim().toLowerCase();
+  return /^[a-z]{2,3}$/.test(code) ? code : null;
+};
+
+/** Returns the TMDB language codes available on a list card or movie detail response. */
+export const getMovieLanguageCodes = (movie: MovieLanguageSource): string[] => {
+  const codes = new Set<string>();
+  const originalLanguage = normalizeLanguageCode(movie.original_language);
+  if (originalLanguage) codes.add(originalLanguage);
+
+  if (Array.isArray(movie.spoken_languages)) {
+    movie.spoken_languages.forEach((language) => {
+      if (!language || typeof language !== "object") return;
+      const code = normalizeLanguageCode((language as { iso_639_1?: unknown }).iso_639_1);
+      if (code) codes.add(code);
+    });
+  }
+
+  return [...codes];
+};
+
+/** Derives filter tabs from the movie metadata currently returned by TMDB. */
+export const getAvailableMovieLanguages = (movies: MovieLanguageSource[]) =>
+  [...new Set(movies.flatMap(getMovieLanguageCodes))]
+    .sort((left, right) => getLangLabel(left).localeCompare(getLangLabel(right)))
+    .map((code) => ({ code, label: getLangLabel(code) }));
+
+export const filterMoviesByLanguage = <T extends MovieLanguageSource>(movies: T[], languageCode: string): T[] => {
+  if (!languageCode || languageCode === "all") return movies;
+  return movies.filter((movie) => getMovieLanguageCodes(movie).includes(languageCode));
+};
+
 export const getGenres = (ids?: number[]) => {
   if (!ids || ids.length === 0) return "Cinema • Feature";
   return ids.slice(0, 3).map((id) => GENRE_MAP[id] || "Drama").join(" • ");
@@ -566,11 +605,7 @@ export const buildNowShowingDisplay = (
     };
   });
 
-  if (activeScreeningLang && activeScreeningLang !== "all") {
-    return allMovies.filter((movie) => cityBookableTmdbIds.has(Number(movie.id)));
-  }
-
-  return allMovies;
+  return filterMoviesByLanguage(allMovies, activeScreeningLang);
 };
 
 export const filterMoviesBySearch = (list: any[], searchQuery: string) => {

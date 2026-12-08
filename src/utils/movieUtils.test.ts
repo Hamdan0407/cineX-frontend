@@ -27,6 +27,9 @@ import {
   getTrailerObjectKeyForTmdbId,
   coerceJsonPayload,
   mapCatalogMovieToDisplay,
+  filterMoviesByLanguage,
+  getAvailableMovieLanguages,
+  getMovieLanguageCodes,
 } from "./movieUtils";
 
 describe("resolveMovieBackdropUrl", () => {
@@ -107,8 +110,8 @@ describe("buildHeroCarouselMovies", () => {
 
 describe("buildNowShowingDisplay", () => {
   const tmdbMovies = [
-    { id: 100, title: "Movie A", vote_average: 7.5 },
-    { id: 200, title: "Movie B", vote_average: 8.1 },
+    { id: 100, title: "Movie A", vote_average: 7.5, original_language: "ta" },
+    { id: 200, title: "Movie B", vote_average: 8.1, original_language: "en" },
   ];
 
   it("shows all TMDB movies when language filter is all", () => {
@@ -122,8 +125,8 @@ describe("buildNowShowingDisplay", () => {
 
   it("filters to language-specific bookable movies when a screening language is selected", () => {
     const bookable = new Set([100]);
-    const meta = { 100: { tmdbId: 100, backendMovieId: 1, title: "Movie A", formats: ["2D"] } };
-    const result = buildNowShowingDisplay(tmdbMovies, bookable, meta as any, "Tamil");
+    const meta = { 100: { tmdbId: 100, backendMovieId: 1, title: "Movie A", formats: ["2D"], screeningLanguages: ["Tamil"] } };
+    const result = buildNowShowingDisplay(tmdbMovies, bookable, meta as any, "ta");
     expect(result).toHaveLength(1);
     expect(result[0].id).toBe(100);
   });
@@ -180,6 +183,28 @@ describe("filterMoviesBySearch", () => {
   it("matches genre labels when the title does not match", () => {
     expect(filterMoviesBySearch(movies, "drama").map((m) => m.title)).toEqual(["Oppenheimer"]);
     expect(filterMoviesBySearch(movies, "sci").map((m) => m.title)).toEqual(["Dune: Part Two"]);
+  });
+});
+
+describe("movie language filtering", () => {
+  const movies = [
+    { id: 1, original_language: "en" },
+    { id: 2, original_language: "hi", spoken_languages: [{ iso_639_1: "en" }, { iso_639_1: "hi" }] },
+    { id: 3, original_language: "ta" },
+  ];
+
+  it("uses original and spoken TMDB language fields", () => {
+    expect(getMovieLanguageCodes(movies[1])).toEqual(["hi", "en"]);
+    expect(filterMoviesByLanguage(movies, "en").map((movie) => movie.id)).toEqual([1, 2]);
+    expect(filterMoviesByLanguage(movies, "hi").map((movie) => movie.id)).toEqual([2]);
+  });
+
+  it("derives language tabs from available movie data", () => {
+    expect(getAvailableMovieLanguages(movies)).toEqual([
+      { code: "en", label: "English" },
+      { code: "hi", label: "Hindi" },
+      { code: "ta", label: "Tamil" },
+    ]);
   });
 });
 
