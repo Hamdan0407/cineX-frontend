@@ -24,6 +24,8 @@ import { VibeChart } from "./components/VibeChart";
 import { MovieCarousel } from "./components/MovieCarousel";
 import { SeatMap } from "./components/SeatMap";
 import { TrailerModal } from "./components/TrailerModal";
+import { CineXAssistantDrawer } from "./components/ai-assistant/CineXAssistantDrawer";
+import { AiDemandDashboard } from "./pages/admin/ai-analytics/AiDemandDashboard";
 import { CitySelectorModal } from "./components/city/CitySelectorModal";
 import { AuthControls, useClerkAuthReady } from "./components/AuthControls";
 import { CinexLogo } from "./components/CinexLogo";
@@ -207,6 +209,7 @@ export default function App() {
   const [trailerModalOpen, setTrailerModalOpen] = useState(false);
   const [trailerModalTitle, setTrailerModalTitle] = useState("");
   const [trailerModalUrl, setTrailerModalUrl] = useState<string | null>(null);
+  const [aiAssistantOpen, setAiAssistantOpen] = useState(false);
   const [isSeatOpen,     setIsSeatOpen]     = useState(false);
   const [currentTheatre, setCurrentTheatre] = useState("");
   const [currentTime,    setCurrentTime]    = useState("");
@@ -1915,6 +1918,7 @@ export default function App() {
           <Route path="/profile" element={<ProfilePage wishlistCount={wishlistCount} bookings={userBookings} ticketQrUrls={ticketQrUrls} onOpenBookings={() => setIsHistoryOpen(true)} onBookMovie={m => handleMovieClick(m)} onRefreshBookings={fetchUserBookings} />} />
           <Route path="/wallet" element={<WalletPage onClaimCoupon={() => setCouponOpen(true)} />} />
           <Route path="/my-bookings" element={<ProfilePage wishlistCount={wishlistCount} bookings={userBookings} ticketQrUrls={ticketQrUrls} onOpenBookings={() => setIsHistoryOpen(true)} onBookMovie={m => handleMovieClick(m)} onRefreshBookings={fetchUserBookings} />} />
+          <Route path="/admin/ai-analytics" element={<AiDemandDashboard />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
@@ -1925,6 +1929,21 @@ export default function App() {
         title={trailerModalTitle}
         playbackUrl={trailerModalUrl}
         onClose={closeTrailerModal}
+      />
+      {!aiAssistantOpen && (
+        <button
+          type="button"
+          onClick={() => setAiAssistantOpen(true)}
+          aria-label="Open CineX AI Assistant"
+          className="fixed bottom-5 right-5 z-40 rounded-full bg-[#E50914] px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:bg-[#c80812]"
+        >
+          CineX AI
+        </button>
+      )}
+      <CineXAssistantDrawer
+        city={currentCity}
+        isOpen={aiAssistantOpen}
+        onClose={() => setAiAssistantOpen(false)}
       />
 
       {/* ── City Picker Modal ── */}
