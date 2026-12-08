@@ -1937,20 +1937,33 @@ export default function App() {
           aria-label="Open CineX AI Assistant"
           style={{
             position: "fixed",
-            bottom: "1.25rem",
-            right: "1.25rem",
+            bottom: "1.5rem",
+            right: "1.5rem",
             zIndex: 9999,
-            backgroundColor: "#E50914",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "0.5rem",
+            backgroundColor: "#141419",
             color: "#ffffff",
-            border: "none",
-            borderRadius: "9999px",
-            padding: "0.65rem 1.15rem",
-            fontSize: "0.875rem",
+            border: "1px solid rgba(229, 9, 20, 0.55)",
+            borderRadius: "0.75rem",
+            padding: "0.65rem 1rem",
+            fontSize: "0.85rem",
             fontWeight: 600,
+            letterSpacing: "0.01em",
             cursor: "pointer",
-            boxShadow: "0 10px 25px rgba(0,0,0,0.45)",
+            boxShadow: "0 12px 28px rgba(0, 0, 0, 0.6)",
           }}
         >
+          <span
+            style={{
+              width: "8px",
+              height: "8px",
+              borderRadius: "9999px",
+              backgroundColor: "#E50914",
+              display: "inline-block",
+            }}
+          />
           CineX AI
         </button>
       )}
