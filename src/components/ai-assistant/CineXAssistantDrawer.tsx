@@ -61,64 +61,143 @@ export const CineXAssistantDrawer: React.FC<CineXAssistantDrawerProps> = ({
       aria-label="CineX AI Assistant"
       style={{
         position: 'fixed',
-        bottom: '1rem',
-        right: '1rem',
+        bottom: '1.25rem',
+        right: '1.25rem',
         zIndex: 9999,
         display: 'flex',
         flexDirection: 'column',
         width: '24rem',
         maxWidth: 'calc(100vw - 2rem)',
-        height: '480px',
-        backgroundColor: '#09090b',
+        height: '500px',
+        backgroundColor: '#0b0b0f',
         border: '1px solid #27272a',
         borderRadius: '0.75rem',
-        boxShadow: '0 20px 40px rgba(0, 0, 0, 0.6)',
+        boxShadow: '0 20px 45px rgba(0, 0, 0, 0.7)',
         color: '#ffffff',
+        overflow: 'hidden',
       }}
     >
-      <header className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
+      <header
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '0.85rem 1rem',
+          borderBottom: '1px solid #27272a',
+          backgroundColor: '#111116',
+        }}
+      >
         <div>
-          <h3 className="text-sm font-semibold text-white">CineX AI</h3>
-          <p className="text-xs text-zinc-400">Intelligent cinema assistant</p>
+          <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#ffffff' }}>
+            CineX AI
+          </h3>
+          <p style={{ margin: '0.15rem 0 0', fontSize: '0.75rem', color: '#a1a1aa' }}>
+            Intelligent cinema assistant{city ? ` · ${city}` : ''}
+          </p>
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close assistant"
-          className="rounded px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-800 hover:text-white"
+          style={{
+            backgroundColor: '#27272a',
+            color: '#e4e4e7',
+            border: 'none',
+            borderRadius: '0.375rem',
+            padding: '0.35rem 0.65rem',
+            fontSize: '0.75rem',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
         >
           Close
         </button>
       </header>
 
-      <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm">
+      <div
+        style={{
+          flex: 1,
+          overflowY: 'auto',
+          padding: '1rem',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '0.75rem',
+          fontSize: '0.875rem',
+          lineHeight: 1.45,
+        }}
+      >
         {messages.map((msg, idx) => (
           <div
             key={idx}
-            className={`rounded-lg px-3 py-2 ${
-              msg.role === 'USER'
-                ? 'ml-8 bg-red-600 text-white'
-                : 'mr-8 bg-zinc-900 text-zinc-200'
-            }`}
+            style={{
+              alignSelf: msg.role === 'USER' ? 'flex-end' : 'flex-start',
+              maxWidth: '85%',
+              padding: '0.6rem 0.85rem',
+              borderRadius: '0.65rem',
+              backgroundColor: msg.role === 'USER' ? '#E50914' : '#18181b',
+              color: msg.role === 'USER' ? '#ffffff' : '#e4e4e7',
+              border: msg.role === 'USER' ? 'none' : '1px solid #27272a',
+            }}
           >
             {msg.content}
           </div>
         ))}
-        {loading && <div className="mr-8 rounded-lg bg-zinc-900 px-3 py-2 text-zinc-400">Thinking...</div>}
+        {loading && (
+          <div
+            style={{
+              alignSelf: 'flex-start',
+              padding: '0.6rem 0.85rem',
+              borderRadius: '0.65rem',
+              backgroundColor: '#18181b',
+              color: '#a1a1aa',
+              border: '1px solid #27272a',
+            }}
+          >
+            Thinking...
+          </div>
+        )}
       </div>
 
-      <form onSubmit={handleSend} className="flex gap-2 border-t border-zinc-800 p-3">
+      <form
+        onSubmit={handleSend}
+        style={{
+          display: 'flex',
+          gap: '0.5rem',
+          padding: '0.75rem',
+          borderTop: '1px solid #27272a',
+          backgroundColor: '#111116',
+        }}
+      >
         <input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask anything about movies..."
-          className="flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-white placeholder-zinc-500 focus:border-red-500 focus:outline-none"
+          placeholder="Ask about movies, showtimes..."
+          style={{
+            flex: 1,
+            backgroundColor: '#18181b',
+            color: '#ffffff',
+            border: '1px solid #3f3f46',
+            borderRadius: '0.5rem',
+            padding: '0.55rem 0.75rem',
+            fontSize: '0.85rem',
+            outline: 'none',
+          }}
         />
         <button
           type="submit"
           disabled={loading}
-          className="rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-500 disabled:opacity-50"
+          style={{
+            backgroundColor: '#E50914',
+            color: '#ffffff',
+            border: 'none',
+            borderRadius: '0.5rem',
+            padding: '0.55rem 0.9rem',
+            fontSize: '0.85rem',
+            fontWeight: 600,
+            cursor: loading ? 'not-allowed' : 'pointer',
+            opacity: loading ? 0.6 : 1,
+          }}
         >
           Send
         </button>
