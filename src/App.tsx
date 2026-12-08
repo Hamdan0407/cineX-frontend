@@ -1935,7 +1935,21 @@ export default function App() {
           type="button"
           onClick={() => setAiAssistantOpen(true)}
           aria-label="Open CineX AI Assistant"
-          className="fixed bottom-5 right-5 z-40 rounded-full bg-[#E50914] px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:bg-[#c80812]"
+          style={{
+            position: "fixed",
+            bottom: "1.25rem",
+            right: "1.25rem",
+            zIndex: 9999,
+            backgroundColor: "#E50914",
+            color: "#ffffff",
+            border: "none",
+            borderRadius: "9999px",
+            padding: "0.65rem 1.15rem",
+            fontSize: "0.875rem",
+            fontWeight: 600,
+            cursor: "pointer",
+            boxShadow: "0 10px 25px rgba(0,0,0,0.45)",
+          }}
         >
           CineX AI
         </button>
