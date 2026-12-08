@@ -19,7 +19,7 @@ describe("apiClient", () => {
   });
 
   it("uses a bounded timeout so unavailable APIs cannot leave the UI loading forever", () => {
-    expect(api.defaults.timeout).toBe(60_000);
+    expect(api.defaults.timeout).toBe(15_000);
   });
 
   it("skips Authorization header when skipAuth is true", async () => {

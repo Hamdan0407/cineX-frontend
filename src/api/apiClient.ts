@@ -37,7 +37,7 @@ export function getApiBaseUrl(
 }
 
 const API_BASE = getApiBaseUrl();
-const API_REQUEST_TIMEOUT_MS = 60_000;
+const API_REQUEST_TIMEOUT_MS = 15_000;
 
 type TokenGetter = () => Promise<string | null>;
 
