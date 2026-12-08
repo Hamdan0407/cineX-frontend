@@ -1,4 +1,4 @@
-import { apiClient } from '../apiClient';
+import { api } from '../../api/apiClient';
 
 export type InteractionEventType =
   | 'MOVIE_VIEWED'
@@ -19,7 +19,7 @@ export interface TrackInteractionPayload {
  * Never throws or blocks UI navigation.
  */
 export function trackInteraction(payload: TrackInteractionPayload): void {
-  apiClient.post('/api/interactions', payload).catch(() => {
+  api.post('/api/interactions', payload).catch(() => {
     // Non-blocking telemetry; ignore network errors
   });
 }
