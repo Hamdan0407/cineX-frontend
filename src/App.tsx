@@ -770,6 +770,16 @@ export default function App() {
       }
     }
 
+    if (!playbackUrl && Number.isFinite(tmdbId) && tmdbId > 0) {
+      try {
+        const res = await api.get(`/api/tmdb/movie/${tmdbId}/videos`, { skipAuth: true } as any);
+        const embedUrl = typeof res.data?.embedUrl === "string" ? res.data.embedUrl.trim() : "";
+        if (embedUrl) playbackUrl = embedUrl;
+      } catch {
+        // Keep fallback empty so the unavailable toast is shown if TMDB also has no trailer
+      }
+    }
+
     if (!playbackUrl) {
       toast.info("Trailer unavailable", {
         description: `No CineX trailer is available for ${title} yet.`,
