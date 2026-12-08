@@ -59,7 +59,22 @@ export const CineXAssistantDrawer: React.FC<CineXAssistantDrawerProps> = ({
   return (
     <aside
       aria-label="CineX AI Assistant"
-      className="fixed bottom-4 right-4 z-50 flex h-[480px] w-96 max-w-[calc(100vw-2rem)] flex-col rounded-xl border border-zinc-800 bg-zinc-950 shadow-2xl"
+      style={{
+        position: 'fixed',
+        bottom: '1rem',
+        right: '1rem',
+        zIndex: 9999,
+        display: 'flex',
+        flexDirection: 'column',
+        width: '24rem',
+        maxWidth: 'calc(100vw - 2rem)',
+        height: '480px',
+        backgroundColor: '#09090b',
+        border: '1px solid #27272a',
+        borderRadius: '0.75rem',
+        boxShadow: '0 20px 40px rgba(0, 0, 0, 0.6)',
+        color: '#ffffff',
+      }}
     >
       <header className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
         <div>
