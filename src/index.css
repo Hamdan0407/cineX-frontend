@@ -270,12 +270,12 @@ main{display:block;position:relative;z-index:0}
 .cx-show-bar-info strong{display:block;color:var(--text);font-size:1rem;margin-top:.15rem}
 
 /* ===== SEAT SELECTION ===== */
-.seat-selection-view{display:none;position:fixed;top:var(--cx-header-height);right:0;bottom:0;left:0;z-index:170;background:var(--bg);flex-direction:column}
+.seat-selection-view{display:none;position:fixed;inset:0;z-index:170;background:var(--bg);flex-direction:column;overscroll-behavior:none}
 .seat-selection-view.active{display:flex}
 .seat-header{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.5rem;border-bottom:1px solid var(--border)}
 .seat-header-info h2{font-size:1.1rem;font-weight:800;text-transform:uppercase}
 .seat-header-info p{font-size:.82rem;color:var(--text2);margin-top:.2rem}
-.seat-scroll-container{flex:1;overflow-y:auto;padding:2rem 1.5rem}
+.seat-scroll-container{flex:1;min-height:0;overflow:hidden;padding:1rem 1.5rem;display:flex;flex-direction:column}
 .screen-wrapper{text-align:center;margin-bottom:2.5rem}
 .screen-bar{width:min(420px,70%);height:5px;margin:0 auto 8px;background:linear-gradient(90deg,transparent,var(--coral),transparent);border-radius:50%;box-shadow:0 0 20px rgba(232,149,140,.4)}
 .screen-label{font-size:.65rem;letter-spacing:.25em;color:var(--coral);font-weight:700}
@@ -296,7 +296,7 @@ main{display:block;position:relative;z-index:0}
 .seat-btn.club{border-color:#60a5fa}
 .seat-btn.classic{border-color:var(--border-strong)}
 .seat-btn.wheelchair{border-color:#10b981;color:#10b981;min-width:34px}
-.seat-legend{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.5rem}
+.seat-legend{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin:0 0 1rem;flex-shrink:0}
 .legend-item{display:flex;align-items:center;gap:.4rem;font-size:.78rem;color:var(--text2)}
 .legend-box{width:18px;height:18px;border-radius:4px;border:1px solid var(--border-strong)}
 .legend-box.avail{background:transparent}
@@ -586,10 +586,15 @@ main{display:block;position:relative;z-index:0}
   .cx-movie-card{flex:0 0 148px}
 }
 body.modal-open .cx-ai-fab{display:none!important}
-.cx-seat-zoom-bar{display:flex;align-items:center;justify-content:center;gap:.5rem;margin-bottom:.75rem}
-.cx-seat-zoom-btn{background:#18181b;color:#e4e4e7;border:1px solid #27272a;border-radius:.4rem;padding:.25rem .65rem;font-size:.78rem;font-weight:600;cursor:pointer}
-.cx-seat-zoom-btn:hover{background:#27272a;color:#fff}
-.cx-seat-zoom-label{font-size:.75rem;color:#a1a1aa;min-width:3rem;text-align:center}
+.cx-seat-map-viewport{position:relative;flex:1;min-height:180px;width:100%;overflow:hidden;touch-action:none;user-select:none;overscroll-behavior:none}
+.cx-seat-minimap{position:absolute;top:.5rem;left:.5rem;z-index:10;width:112px;height:82px;padding:6px;border-radius:8px;background:rgba(12,12,16,.9);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(6px);cursor:grab;overflow:hidden}
+.cx-seat-minimap:active{cursor:grabbing}
+.cx-seat-minimap-screen{height:3px;width:70%;margin:0 auto 5px;border-radius:2px;background:#e50914}
+.cx-seat-minimap-seats{position:absolute;inset:8px;pointer-events:none}
+.cx-seat-minimap-dot{position:absolute;width:2px;height:2px;border-radius:50%;background:rgba(255,255,255,.42)}
+.cx-seat-minimap-dot.selected{background:#ff4b55;box-shadow:0 0 3px #ff4b55}
+.cx-seat-minimap-viewport{position:absolute;border:1.5px solid #e50914;background:rgba(229,9,20,.14);border-radius:3px;transition:left 60ms linear,top 60ms linear,width 60ms linear,height 60ms linear;pointer-events:none}
+@media(max-width:700px){.seat-header{padding:.75rem 1rem}.seat-header-auth{display:flex;align-items:center;gap:.5rem}.seat-header-auth .auth-controls{display:none}.seat-scroll-container{padding:.75rem .5rem}.seat-footer{padding:.75rem 1rem;position:relative}.seat-footer-info h3{font-size:1rem}.seat-legend{gap:.5rem .85rem;font-size:.7rem}.legend-item{font-size:.68rem}.screen-wrapper{margin-bottom:1rem}}
 @media(max-width:480px){
   .detail-top-row{gap:.85rem}
   .detail-poster{width:100px}

@@ -1,4 +1,5 @@
-import { Fragment, useState, type ReactElement } from "react";
+import { Fragment, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactElement } from "react";
+import { TransformComponent, TransformWrapper, type ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
 
 export type ShowSeat = {
   seatId: number;
@@ -20,47 +21,57 @@ type SeatMapProps = {
   onToggleSeat: (seatNumber: string, price: number, seatId: number) => void;
 };
 
+function seatLabel(seatNumber: string): string {
+  const match = seatNumber.match(/\d+$/);
+  return match ? match[0] : seatNumber;
+}
+
 export function rowKeyForSeat(seat: ShowSeat): string {
   if (seat.rowLabel) return seat.rowLabel;
-  const fromNumber = seat.seatNumber?.match(/^[A-Za-z]+/)?.[0];
+  const fromNumber = seat.seatNumber.match(/^[A-Za-z]+/)?.[0];
   if (fromNumber) return fromNumber.toUpperCase();
   if (seat.rowIndex != null) return String.fromCharCode(65 + seat.rowIndex);
   return "Row";
 }
 
-const seatTypeClass = (type?: string) => {
-  const t = (type || "").toLowerCase();
-  if (t.includes("royale") || t.includes("premium") || t.includes("vip") || t.includes("platinum") || t.includes("recliner")) return "royale";
-  if (t.includes("club")) return "club";
-  if (t.includes("wheelchair")) return "wheelchair";
-  return "classic";
-};
-
-const seatLabel = (seatNumber: string) => {
-  const match = seatNumber.match(/(\d+)$/);
-  if (match) return match[1];
-  return seatNumber.replace(/^[A-Za-z]+-?/i, "");
-};
-
-const categoryTitle = (type?: string) => {
-  const t = (type || "CLASSIC").toUpperCase();
-  if (t.includes("WHEELCHAIR")) return "ACCESSIBLE";
-  if (t.includes("ROYALE") || t.includes("RECLINER")) return "ROYALE / RECLINER";
-  if (t.includes("PREMIUM") || t.includes("VIP")) return "PREMIUM";
-  if (t.includes("CLUB")) return "CLUB";
+function categoryTitle(seatType?: string): string {
+  const upper = (seatType || "CLASSIC").toUpperCase();
+  if (upper === "VIP" || upper === "ROYALE" || upper === "PREMIUM") return "PREMIUM";
+  if (upper === "EXECUTIVE" || upper === "CLUB") return "CLUB";
   return "CLASSIC";
-};
+}
 
-export function SeatMap({ seats, selectedSeatIds, liveSeatStatus, currentUserId, onToggleSeat }: SeatMapProps) {
-  const rows = seats.reduce<Map<string, ShowSeat[]>>((map, seat) => {
-    const rowKey = rowKeyForSeat(seat);
-    const list = map.get(rowKey) || [];
+function seatTypeClass(seatType?: string): string {
+  const upper = (seatType || "CLASSIC").toUpperCase();
+  if (upper === "VIP" || upper === "ROYALE" || upper === "PREMIUM") return "seat-vip";
+  if (upper === "EXECUTIVE" || upper === "CLUB") return "seat-exec";
+  return "seat-std";
+}
+
+export function SeatMap({
+  seats,
+  selectedSeatIds,
+  liveSeatStatus,
+  currentUserId,
+  onToggleSeat,
+}: SeatMapProps) {
+  const transformRef = useRef<ReactZoomPanPinchRef | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
+  const movedRef = useRef(false);
+  const [transformState, setTransformState] = useState({ scale: 1, positionX: 0, positionY: 0 });
+  const [mapSize, setMapSize] = useState({ width: 1, height: 1 });
+
+  const rowsMap = new Map<string, ShowSeat[]>();
+  for (const seat of seats) {
+    const label = seat.rowLabel || seat.seatNumber.replace(/\d+$/, "") || "A";
+    const list = rowsMap.get(label) || [];
     list.push(seat);
-    map.set(rowKey, list);
-    return map;
-  }, new Map());
+    rowsMap.set(label, list);
+  }
 
-  const sortedRows = [...rows.entries()].sort((a, b) => {
+  const sortedRows = [...rowsMap.entries()].sort((a, b) => {
     const ai = a[1][0]?.rowIndex;
     const bi = b[1][0]?.rowIndex;
     if (ai != null && bi != null && ai !== bi) return ai - bi;
@@ -68,99 +79,147 @@ export function SeatMap({ seats, selectedSeatIds, liveSeatStatus, currentUserId,
   });
 
   let lastCategory = "";
-  const [zoom, setZoom] = useState(1);
+  useEffect(() => {
+    const updateSize = () => {
+      if (contentRef.current) setMapSize({ width: contentRef.current.offsetWidth || 1, height: contentRef.current.offsetHeight || 1 });
+    };
+    updateSize();
+    const observer = new ResizeObserver(updateSize);
+    if (contentRef.current) observer.observe(contentRef.current);
+    return () => observer.disconnect();
+  }, [seats.length]);
+
+  const viewportWidth = viewportRef.current?.clientWidth || 1;
+  const viewportHeight = viewportRef.current?.clientHeight || 1;
+  const visibleWidthPct = Math.min(100, (viewportWidth / (mapSize.width * transformState.scale)) * 100);
+  const visibleHeightPct = Math.min(100, (viewportHeight / (mapSize.height * transformState.scale)) * 100);
+  const leftPct = Math.min(100 - visibleWidthPct, Math.max(0, (-transformState.positionX / (mapSize.width * transformState.scale)) * 100));
+  const topPct = Math.min(100 - visibleHeightPct, Math.max(0, (-transformState.positionY / (mapSize.height * transformState.scale)) * 100));
+
+  const moveFromMinimap = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const targetX = ((e.clientX - rect.left) / rect.width) * mapSize.width * transformState.scale;
+    const targetY = ((e.clientY - rect.top) / rect.height) * mapSize.height * transformState.scale;
+    const nextX = viewportWidth / 2 - targetX;
+    const nextY = viewportHeight / 2 - targetY;
+    transformRef.current?.setTransform(nextX, nextY, transformState.scale, 120);
+  };
 
   return (
-    <div>
-      <div className="cx-seat-zoom-bar" role="group" aria-label="Seat map zoom controls">
-        <button
-          type="button"
-          className="cx-seat-zoom-btn"
-          onClick={() => setZoom((z) => Math.max(0.7, +(z - 0.15).toFixed(2)))}
-          aria-label="Zoom out seat map"
-        >
-          -
-        </button>
-        <button
-          type="button"
-          className="cx-seat-zoom-btn cx-seat-zoom-label"
-          onClick={() => setZoom(1)}
-          aria-label="Reset seat map zoom"
-        >
-          {Math.round(zoom * 100)}%
-        </button>
-        <button
-          type="button"
-          className="cx-seat-zoom-btn"
-          onClick={() => setZoom((z) => Math.min(1.6, +(z + 0.15).toFixed(2)))}
-          aria-label="Zoom in seat map"
-        >
-          +
-        </button>
+    <div
+      ref={viewportRef}
+      className="cx-seat-map-viewport"
+      onPointerDown={(e) => {
+        pointerStartRef.current = { x: e.clientX, y: e.clientY };
+        movedRef.current = false;
+      }}
+      onPointerMove={(e) => {
+        if (pointerStartRef.current && (Math.abs(e.clientX - pointerStartRef.current.x) > 8 || Math.abs(e.clientY - pointerStartRef.current.y) > 8)) movedRef.current = true;
+      }}
+    >
+      <div className="cx-seat-minimap" aria-label="Auditorium navigator" onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); moveFromMinimap(e); }} onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) moveFromMinimap(e); }}>
+        <div className="cx-seat-minimap-screen" />
+        <div className="cx-seat-minimap-seats" aria-hidden="true">
+          {seats.map((seat) => {
+            const row = seat.rowIndex ?? sortedRows.findIndex(([label]) => label === (seat.rowLabel || seat.seatNumber.replace(/\d+$/, "")));
+            const col = seat.columnIndex ?? Number(seat.seatNumber.match(/\d+$/)?.[0] || 0);
+            const maxCols = Math.max(1, ...seats.map((s) => s.columnIndex ?? Number(s.seatNumber.match(/\d+$/)?.[0] || 0)));
+            return <span key={seat.seatId} className={`cx-seat-minimap-dot ${selectedSeatIds.has(seat.seatId) ? "selected" : ""}`} style={{ left: `${(col / maxCols) * 88 + 6}%`, top: `${((row + 1) / Math.max(1, sortedRows.length + 1)) * 82 + 8}%` }} />;
+          })}
+        </div>
+        <div className="cx-seat-minimap-viewport" style={{ width: `${visibleWidthPct}%`, height: `${visibleHeightPct}%`, left: `${leftPct}%`, top: `${topPct}%` }} />
       </div>
-      <div className="cx-seat-map-scroll">
-        <div
-          className="cx-seat-map"
-          style={{ transform: `scale(${zoom})`, transformOrigin: "top left", transition: "transform 0.15s ease" }}
-        >
-        {sortedRows.map(([rowLabel, rowSeats]) => {
-          const sorted = [...rowSeats].sort((a, b) => {
-            const ac = a.columnIndex ?? 0;
-            const bc = b.columnIndex ?? 0;
-            if (ac !== bc) return ac - bc;
-            return a.seatNumber.localeCompare(b.seatNumber, undefined, { numeric: true });
+
+      <TransformWrapper
+        ref={transformRef}
+        initialScale={1}
+        minScale={1}
+        maxScale={3.5}
+        centerOnInit
+        limitToBounds
+        wheel={{ step: 0.12, wheelActivationKeys: [] }}
+        pinch={{ step: 3 }}
+        doubleClick={{ mode: "zoomIn", step: 1.6, animationType: "easeOut" }}
+        panning={{ velocityDisabled: false }}
+        onTransformed={(_ref, state) => {
+          setTransformState({
+            scale: state.scale,
+            positionX: state.positionX,
+            positionY: state.positionY,
           });
-          const category = categoryTitle(sorted.find(s => !s.wheelchairAccessible)?.seatType || sorted[0]?.seatType);
-          const showTier = category !== lastCategory;
-          lastCategory = category;
-          let prevCol = Number.NaN;
-          return (
-            <Fragment key={rowLabel}>
-              {showTier && <div className="cx-seat-tier">{category}</div>}
-              <div className="seat-row">
-                <div className="row-label">{rowLabel}</div>
-                <div className="seat-row-seats">
-                  {sorted.map((seat) => {
-                    const col = seat.columnIndex;
-                    const gaps: ReactElement[] = [];
-                    if (col != null && !Number.isNaN(prevCol) && col - prevCol > 1) {
-                      const gapWidth = Math.min(col - prevCol - 1, 2);
-                      for (let g = 0; g < gapWidth; g++) {
-                        gaps.push(<div key={`gap-${rowLabel}-${col}-${g}`} className="aisle-gap" />);
-                      }
-                    }
-                    prevCol = col ?? prevCol;
+        }}
+      >
+        <TransformComponent
+          wrapperStyle={{ width: "100%", height: "100%", overflow: "hidden", touchAction: "none" }}
+          contentStyle={{ width: "100%", display: "flex", justifyContent: "center" }}
+        >
+          <div ref={contentRef} className="cx-seat-map">
+            {sortedRows.map(([rowLabel, rowSeats]) => {
+              const sorted = [...rowSeats].sort((a, b) => {
+                const ac = a.columnIndex ?? 0;
+                const bc = b.columnIndex ?? 0;
+                if (ac !== bc) return ac - bc;
+                return a.seatNumber.localeCompare(b.seatNumber, undefined, { numeric: true });
+              });
+              const category = categoryTitle(sorted.find((s) => !s.wheelchairAccessible)?.seatType || sorted[0]?.seatType);
+              const showTier = category !== lastCategory;
+              lastCategory = category;
+              let prevCol = Number.NaN;
 
-                    const isBooked = seat.status === "BOOKED";
-                    const live = liveSeatStatus[String(seat.seatId)];
-                    const isHeld = live?.status === "HELD";
-                    const isSelected = selectedSeatIds.has(seat.seatId);
-                    const isHeldByOther = Boolean(isHeld && live?.userId && live.userId !== currentUserId && !isSelected);
-                    const typeClass = seatTypeClass(seat.seatType);
+              return (
+                <Fragment key={rowLabel}>
+                  {showTier && <div className="cx-seat-tier-title">{category}</div>}
+                  <div className="seat-row">
+                    <div className="row-label">{rowLabel}</div>
+                    <div className="seats-group">
+                      {sorted.map((seat, idx) => {
+                        const live = liveSeatStatus[seat.seatNumber];
+                        const isBooked = seat.status === "BOOKED" || live?.status === "BOOKED";
+                        const isHeld = live?.status === "HELD" && live.userId !== currentUserId;
+                        const isSelected = selectedSeatIds.has(seat.seatId);
+                        const disabled = isBooked || isHeld;
+                        const typeClass = seat.wheelchairAccessible ? "seat-wheelchair" : seatTypeClass(seat.seatType);
+                        const col = seat.columnIndex ?? idx + 1;
+                        const hasAisleGap = !Number.isNaN(prevCol) && col - prevCol > 1;
+                        prevCol = col;
 
-                    return (
-                      <Fragment key={seat.seatId}>
-                        {gaps}
-                        <button
-                          type="button"
-                          className={`seat-btn ${typeClass} ${isBooked ? "booked" : ""} ${isHeld && !isBooked ? "held" : ""} ${isSelected ? "selected" : ""}`}
-                          disabled={isBooked || isHeldByOther}
-                          title={`${seat.seatNumber} • ${seat.seatType} • ₹${seat.price}`}
-                          onClick={() => onToggleSeat(seat.seatNumber, seat.price, seat.seatId)}
-                        >
-                          {seat.wheelchairAccessible ? "♿" : seatLabel(seat.seatNumber)}
-                        </button>
-                      </Fragment>
-                    );
-                  })}
-                </div>
-                <div className="row-label">{rowLabel}</div>
-              </div>
-            </Fragment>
-          );
-        })}
-      </div>
-    </div>
+                        const elements: ReactElement[] = [];
+                        if (hasAisleGap) {
+                          elements.push(<span key={`aisle-${seat.seatId}`} className="seat-aisle" aria-hidden="true" />);
+                        }
+                        elements.push(
+                          <button
+                            key={seat.seatId}
+                            type="button"
+                            disabled={disabled}
+                            onClick={(e) => {
+                              if (pointerStartRef.current) {
+                                const dx = Math.abs(e.clientX - pointerStartRef.current.x);
+                                const dy = Math.abs(e.clientY - pointerStartRef.current.y);
+                                if (dx > 8 || dy > 8 || movedRef.current) {
+                                  return;
+                                }
+                              }
+                              onToggleSeat(seat.seatNumber, seat.price, seat.seatId);
+                            }}
+                            title={`${seat.seatNumber} · ${seat.seatType} · ₹${seat.price}`}
+                            aria-label={`Seat ${seat.seatNumber}, ${seat.seatType}, ₹${seat.price}, ${isBooked ? "booked" : isHeld ? "held" : isSelected ? "selected" : "available"}`}
+                            className={`seat-btn ${typeClass} ${isBooked ? "booked" : ""} ${isHeld && !isBooked ? "held" : ""} ${isSelected ? "selected" : ""}`}
+                          >
+                            {seat.wheelchairAccessible ? "♿" : seatLabel(seat.seatNumber)}
+                          </button>,
+                        );
+                        return <Fragment key={seat.seatId}>{elements}</Fragment>;
+                      })}
+                    </div>
+                    <div className="row-label">{rowLabel}</div>
+                  </div>
+                </Fragment>
+              );
+            })}
+          </div>
+        </TransformComponent>
+      </TransformWrapper>
     </div>
   );
 }
