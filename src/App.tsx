@@ -2446,6 +2446,10 @@ export default function App() {
               } else {
                 setPaymentError("");
                 setPaymentSuccess(false);
+                // Close the full-screen seat layer before opening checkout. The
+                // seat layer intentionally sits above normal modals on mobile;
+                // leaving it open makes the payment dialog unreachable.
+                setIsSeatOpen(false);
                 setIsPaymentOpen(true);
               }
             }}
