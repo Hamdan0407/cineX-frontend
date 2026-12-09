@@ -167,7 +167,7 @@ main{display:block;position:relative;z-index:0}
 .movie-detail-view.active{display:block}
 .detail-hero-banner{position:relative;height:clamp(220px,34vw,360px);width:100%;overflow:hidden;background:var(--surface2);contain:paint;isolation:isolate}
 .detail-hero-banner .media-cover{position:absolute;inset:0}
-.detail-hero-banner .media-cover__img{width:100%;height:100%;object-fit:cover;object-position:center center}
+.detail-hero-banner .media-cover__img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
 .detail-hero-gradient{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(10,10,10,.15) 0%,rgba(10,10,10,.55) 45%,var(--bg) 100%)}
 .detail-hero-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:58px;height:58px;border-radius:50%;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.22);color:#fff;display:flex;align-items:center;justify-content:center;transition:transform var(--transition),background var(--transition),border-color var(--transition)}
 .detail-hero-play:hover{background:rgba(0,0,0,.72);border-color:rgba(255,255,255,.35);transform:translate(-50%,-50%) scale(1.05)}
