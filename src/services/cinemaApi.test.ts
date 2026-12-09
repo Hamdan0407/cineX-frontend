@@ -33,7 +33,7 @@ describe("searchMoviesBackend", () => {
     expect(results).toHaveLength(1);
     expect(adapter).toHaveBeenCalledTimes(1);
     const config = adapter.mock.calls[0][0];
-    expect(config.url).toBe("/api/movies/search?title=dune");
+    expect(config.url).toBe("/api/search/movies?q=dune&size=20");
     expect(config.skipAuth).toBe(true);
   });
 });

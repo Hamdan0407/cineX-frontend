@@ -143,7 +143,7 @@ export async function searchMoviesBackend(query: string): Promise<any[]> {
   const trimmed = query.trim();
   if (trimmed.length < 2) return [];
   const res = await api.get<any[]>(
-    `/api/movies/search?title=${encodeURIComponent(trimmed)}`,
+    `/api/search/movies?q=${encodeURIComponent(trimmed)}&size=20`,
     { skipAuth: true }
   );
   return res.data || [];
