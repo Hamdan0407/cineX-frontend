@@ -211,6 +211,7 @@ export default function App() {
   const [trailerModalUrl, setTrailerModalUrl] = useState<string | null>(null);
   const [aiAssistantOpen, setAiAssistantOpen] = useState(false);
   const [isSeatOpen,     setIsSeatOpen]     = useState(false);
+  const [resumeSeatsAfterSignIn, setResumeSeatsAfterSignIn] = useState(false);
   const [currentTheatre, setCurrentTheatre] = useState("");
   const [currentTime,    setCurrentTime]    = useState("");
   const [currentShowId,  setCurrentShowId]  = useState<number | null>(null);
@@ -552,6 +553,13 @@ export default function App() {
       .catch(() => toast.error("Unable to restore your saved show."))
       .finally(() => setSeatsLoading(false));
   }, [loading, location.search, moviesNowPlaying, moviesTrending, moviesUpcoming, navigate]);
+
+  useEffect(() => {
+    if (isSignedIn && resumeSeatsAfterSignIn) {
+      setIsSeatOpen(true);
+      setResumeSeatsAfterSignIn(false);
+    }
+  }, [isSignedIn, resumeSeatsAfterSignIn]);
 
   useEffect(() => {
     if (isLoaded && user?.id) {
@@ -2432,6 +2440,8 @@ export default function App() {
             onClick={() => {
               if (!isSignedIn) {
                 toast.info("Sign in to continue", { description: "Your selected seats will be kept while you sign in." });
+                setResumeSeatsAfterSignIn(true);
+                setIsSeatOpen(false);
                 openSignIn();
               } else {
                 setPaymentError("");
