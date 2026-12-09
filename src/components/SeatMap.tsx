@@ -26,6 +26,7 @@ function seatLabel(seatNumber: string): string {
   return match ? match[0] : seatNumber;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function rowKeyForSeat(seat: ShowSeat): string {
   if (seat.rowLabel) return seat.rowLabel;
   const fromNumber = seat.seatNumber.match(/^[A-Za-z]+/)?.[0];
@@ -62,6 +63,7 @@ export function SeatMap({
   const movedRef = useRef(false);
   const [transformState, setTransformState] = useState({ scale: 1, positionX: 0, positionY: 0 });
   const [mapSize, setMapSize] = useState({ width: 1, height: 1 });
+  const [viewportSize, setViewportSize] = useState({ width: 1, height: 1 });
 
   const rowsMap = new Map<string, ShowSeat[]>();
   for (const seat of seats) {
@@ -78,19 +80,20 @@ export function SeatMap({
     return a[0].localeCompare(b[0]);
   });
 
-  let lastCategory = "";
   useEffect(() => {
     const updateSize = () => {
       if (contentRef.current) setMapSize({ width: contentRef.current.offsetWidth || 1, height: contentRef.current.offsetHeight || 1 });
+      if (viewportRef.current) setViewportSize({ width: viewportRef.current.clientWidth || 1, height: viewportRef.current.clientHeight || 1 });
     };
     updateSize();
     const observer = new ResizeObserver(updateSize);
     if (contentRef.current) observer.observe(contentRef.current);
+    if (viewportRef.current) observer.observe(viewportRef.current);
     return () => observer.disconnect();
   }, [seats.length]);
 
-  const viewportWidth = viewportRef.current?.clientWidth || 1;
-  const viewportHeight = viewportRef.current?.clientHeight || 1;
+  const viewportWidth = viewportSize.width;
+  const viewportHeight = viewportSize.height;
   const visibleWidthPct = Math.min(100, (viewportWidth / (mapSize.width * transformState.scale)) * 100);
   const visibleHeightPct = Math.min(100, (viewportHeight / (mapSize.height * transformState.scale)) * 100);
   const leftPct = Math.min(100 - visibleWidthPct, Math.max(0, (-transformState.positionX / (mapSize.width * transformState.scale)) * 100));
@@ -137,11 +140,11 @@ export function SeatMap({
         maxScale={3.5}
         centerOnInit
         limitToBounds
-        wheel={{ step: 0.12, wheelActivationKeys: [] }}
+        wheel={{ step: 0.12, activationKeys: [] }}
         pinch={{ step: 3 }}
         doubleClick={{ mode: "zoomIn", step: 1.6, animationType: "easeOut" }}
         panning={{ velocityDisabled: false }}
-        onTransformed={(_ref, state) => {
+        onTransform={(_ref, state) => {
           setTransformState({
             scale: state.scale,
             positionX: state.positionX,
@@ -154,7 +157,7 @@ export function SeatMap({
           contentStyle={{ width: "100%", display: "flex", justifyContent: "center" }}
         >
           <div ref={contentRef} className="cx-seat-map">
-            {sortedRows.map(([rowLabel, rowSeats]) => {
+            {sortedRows.map(([rowLabel, rowSeats], rowIndex) => {
               const sorted = [...rowSeats].sort((a, b) => {
                 const ac = a.columnIndex ?? 0;
                 const bc = b.columnIndex ?? 0;
@@ -162,8 +165,8 @@ export function SeatMap({
                 return a.seatNumber.localeCompare(b.seatNumber, undefined, { numeric: true });
               });
               const category = categoryTitle(sorted.find((s) => !s.wheelchairAccessible)?.seatType || sorted[0]?.seatType);
-              const showTier = category !== lastCategory;
-              lastCategory = category;
+              const previousCategory = rowIndex === 0 ? undefined : categoryTitle(sortedRows[rowIndex - 1]?.[1].find((s) => !s.wheelchairAccessible)?.seatType || sortedRows[rowIndex - 1]?.[1][0]?.seatType);
+              const showTier = category !== previousCategory;
               let prevCol = Number.NaN;
 
               return (
