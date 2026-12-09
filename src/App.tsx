@@ -2425,10 +2425,13 @@ export default function App() {
             <h3>{selectedSeats.length > 0 ? `${selectedSeats.map(s => s.id).join(", ")} (₹${totalPrice})` : "None"}</h3>
           </div>
           <button
+            type="button"
             className="btn-primary"
+            style={{ position: "relative", zIndex: 5, pointerEvents: "auto", minWidth: "118px" }}
             disabled={selectedSeats.length === 0}
             onClick={() => {
               if (!isSignedIn) {
+                toast.info("Sign in to continue", { description: "Your selected seats will be kept while you sign in." });
                 openSignIn();
               } else {
                 setPaymentError("");
