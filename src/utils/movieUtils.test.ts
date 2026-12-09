@@ -114,13 +114,12 @@ describe("buildNowShowingDisplay", () => {
     { id: 200, title: "Movie B", vote_average: 8.1, original_language: "en" },
   ];
 
-  it("shows all TMDB movies when language filter is all", () => {
+  it("shows only movies with shows in the selected city", () => {
     const bookable = new Set([100]);
     const meta = { 100: { tmdbId: 100, backendMovieId: 1, title: "Movie A", formats: ["2D"] } };
     const result = buildNowShowingDisplay(tmdbMovies, bookable, meta as any, "all");
-    expect(result).toHaveLength(2);
+    expect(result).toHaveLength(1);
     expect(result[0].bookable).toBe(true);
-    expect(result[1].bookable).toBe(false);
   });
 
   it("filters to language-specific bookable movies when a screening language is selected", () => {
@@ -132,7 +131,7 @@ describe("buildNowShowingDisplay", () => {
   });
 
   it("propagates TMDB id onto every Now Showing card", () => {
-    const result = buildNowShowingDisplay(tmdbMovies, new Set(), {}, "all");
+    const result = buildNowShowingDisplay(tmdbMovies, new Set([100, 200]), {}, "all");
     expect(result.map((movie) => movie.tmdbId)).toEqual([100, 200]);
     expect(result.every((movie) => movie.id === movie.tmdbId)).toBe(true);
   });

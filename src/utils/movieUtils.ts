@@ -591,9 +591,11 @@ export const buildNowShowingDisplay = (
   cityBookableMeta: Record<number, BookableMovieDto>,
   activeScreeningLang: string
 ) => {
-  const allMovies = moviesNowPlaying.map((movie) => {
+  const allMovies = moviesNowPlaying
+    .filter((movie) => cityBookableTmdbIds.has(Number(movie.id)))
+    .map((movie) => {
     const tmdbId = Number(movie.id);
-    const bookable = cityBookableTmdbIds.has(tmdbId);
+    const bookable = true;
     const meta = cityBookableMeta[tmdbId];
     return {
       ...movie,
@@ -603,7 +605,7 @@ export const buildNowShowingDisplay = (
       formats: bookable ? (meta?.formats || getMovieFormats(movie.formats)) : [],
       genre_label: meta?.genre || movie.genre_label,
     };
-  });
+    });
 
   return filterMoviesByLanguage(allMovies, activeScreeningLang);
 };
