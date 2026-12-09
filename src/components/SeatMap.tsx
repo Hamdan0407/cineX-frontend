@@ -1,4 +1,4 @@
-import { Fragment, type ReactElement } from "react";
+import { Fragment, useState, type ReactElement } from "react";
 
 export type ShowSeat = {
   seatId: number;
@@ -68,10 +68,41 @@ export function SeatMap({ seats, selectedSeatIds, liveSeatStatus, currentUserId,
   });
 
   let lastCategory = "";
+  const [zoom, setZoom] = useState(1);
 
   return (
-    <div className="cx-seat-map-scroll">
-      <div className="cx-seat-map">
+    <div>
+      <div className="cx-seat-zoom-bar" role="group" aria-label="Seat map zoom controls">
+        <button
+          type="button"
+          className="cx-seat-zoom-btn"
+          onClick={() => setZoom((z) => Math.max(0.7, +(z - 0.15).toFixed(2)))}
+          aria-label="Zoom out seat map"
+        >
+          -
+        </button>
+        <button
+          type="button"
+          className="cx-seat-zoom-btn cx-seat-zoom-label"
+          onClick={() => setZoom(1)}
+          aria-label="Reset seat map zoom"
+        >
+          {Math.round(zoom * 100)}%
+        </button>
+        <button
+          type="button"
+          className="cx-seat-zoom-btn"
+          onClick={() => setZoom((z) => Math.min(1.6, +(z + 0.15).toFixed(2)))}
+          aria-label="Zoom in seat map"
+        >
+          +
+        </button>
+      </div>
+      <div className="cx-seat-map-scroll">
+        <div
+          className="cx-seat-map"
+          style={{ transform: `scale(${zoom})`, transformOrigin: "top center", transition: "transform 0.15s ease" }}
+        >
         {sortedRows.map(([rowLabel, rowSeats]) => {
           const sorted = [...rowSeats].sort((a, b) => {
             const ac = a.columnIndex ?? 0;
@@ -129,6 +160,7 @@ export function SeatMap({ seats, selectedSeatIds, liveSeatStatus, currentUserId,
           );
         })}
       </div>
+    </div>
     </div>
   );
 }
