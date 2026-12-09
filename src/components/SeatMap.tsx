@@ -195,7 +195,10 @@ export function SeatMap({
                             key={seat.seatId}
                             type="button"
                             disabled={disabled}
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onPointerUp={(e) => e.stopPropagation()}
                             onClick={(e) => {
+                              e.stopPropagation();
                               if (pointerStartRef.current) {
                                 const dx = Math.abs(e.clientX - pointerStartRef.current.x);
                                 const dy = Math.abs(e.clientY - pointerStartRef.current.y);
