@@ -1,208 +1,53 @@
-import React, { useState } from 'react';
-import { sendAiChatMessage } from '../../services/ai/assistantService';
+import { Bot, Check, ChevronRight, Copy, MessageCircle, RotateCcw, Send, Sparkles, ThumbsDown, ThumbsUp, X } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { sendAiChatMessage, submitAiFeedback } from "../../services/ai/assistantService";
 
-interface ChatMessage {
-  role: 'USER' | 'ASSISTANT';
-  content: string;
-}
+type ChatMessage = { role: "USER" | "ASSISTANT"; content: string; messageId?: number; feedback?: "up" | "down" };
+type Props = { city?: string; isOpen: boolean; onClose: () => void };
+const welcome: ChatMessage = { role: "ASSISTANT", content: "Hi! I’m your CineX guide. I can find movies, check live showtimes and seats, or explain booking policies." };
+const prompts = ["What should I watch tonight?", "Show movies playing near me", "How do I cancel a booking?"];
 
-interface CineXAssistantDrawerProps {
-  city?: string;
-  isOpen: boolean;
-  onClose: () => void;
-}
-
-export const CineXAssistantDrawer: React.FC<CineXAssistantDrawerProps> = ({
-  city,
-  isOpen,
-  onClose,
-}) => {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      role: 'ASSISTANT',
-      content: 'Ask me about movies, live showtimes, seat availability, or CineX policies.',
-    },
-  ]);
-  const [input, setInput] = useState('');
-  const [conversationId, setConversationId] = useState<string | undefined>(undefined);
+export function CineXAssistantDrawer({ city, isOpen, onClose }: Props) {
+  const [messages, setMessages] = useState<ChatMessage[]>([welcome]);
+  const [input, setInput] = useState("");
+  const [conversationId, setConversationId] = useState<string>();
   const [loading, setLoading] = useState(false);
+  const [copiedId, setCopiedId] = useState<number>();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  if (!isOpen) {
-    return null;
-  }
+  useEffect(() => { scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" }); }, [messages, loading]);
+  useEffect(() => { if (isOpen) window.setTimeout(() => inputRef.current?.focus(), 120); }, [isOpen]);
+  if (!isOpen) return null;
 
-  const handleSend = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = input.trim();
-    if (!trimmed || loading) {
-      return;
-    }
-
-    setMessages((prev) => [...prev, { role: 'USER', content: trimmed }]);
-    setInput('');
-    setLoading(true);
-
+  const reset = () => { setMessages([welcome]); setConversationId(undefined); setInput(""); };
+  const sendMessage = async (value: string) => {
+    const text = value.trim();
+    if (!text || loading) return;
+    setMessages((items) => [...items, { role: "USER", content: text }]); setInput(""); setLoading(true);
     try {
-      const res = await sendAiChatMessage(trimmed, city, conversationId);
-      setConversationId(res.conversationId);
-      setMessages((prev) => [...prev, { role: 'ASSISTANT', content: res.reply }]);
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        { role: 'ASSISTANT', content: 'Unable to reach CineX AI right now. Please try again.' },
-      ]);
-    } finally {
-      setLoading(false);
-    }
+      const response = await sendAiChatMessage(text, city, conversationId);
+      setConversationId(response.conversationId);
+      setMessages((items) => [...items, { role: "ASSISTANT", content: response.reply, messageId: response.messageId }]);
+    } catch { setMessages((items) => [...items, { role: "ASSISTANT", content: "I couldn’t connect to CineX right now. Please try again in a moment." }]); }
+    finally { setLoading(false); }
   };
+  const submit = (event: FormEvent) => { event.preventDefault(); void sendMessage(input); };
+  const feedback = async (message: ChatMessage, rating: "up" | "down") => {
+    if (!message.messageId || !conversationId || message.feedback) return;
+    setMessages((items) => items.map((item) => item.messageId === message.messageId ? { ...item, feedback: rating } : item));
+    try { await submitAiFeedback(conversationId, message.messageId, rating === "up" ? 5 : 1); }
+    catch { setMessages((items) => items.map((item) => item.messageId === message.messageId ? { ...item, feedback: undefined } : item)); }
+  };
+  const copy = async (message: ChatMessage) => { await navigator.clipboard?.writeText(message.content); if (message.messageId) { setCopiedId(message.messageId); window.setTimeout(() => setCopiedId(undefined), 1400); } };
 
-  return (
-    <aside
-      aria-label="CineX AI Assistant"
-      className="cx-ai-drawer"
-      style={{
-        position: 'fixed',
-        bottom: '1.25rem',
-        right: '1.25rem',
-        zIndex: 9999,
-        display: 'flex',
-        flexDirection: 'column',
-        width: '24rem',
-        maxWidth: 'calc(100vw - 2rem)',
-        height: '500px',
-        backgroundColor: '#0b0b0f',
-        border: '1px solid #27272a',
-        borderRadius: '0.75rem',
-        boxShadow: '0 20px 45px rgba(0, 0, 0, 0.7)',
-        color: '#ffffff',
-        overflow: 'hidden',
-      }}
-    >
-      <header
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '0.85rem 1rem',
-          borderBottom: '1px solid #27272a',
-          backgroundColor: '#111116',
-        }}
-      >
-        <div>
-          <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#ffffff' }}>
-            CineX AI
-          </h3>
-          <p style={{ margin: '0.15rem 0 0', fontSize: '0.75rem', color: '#a1a1aa' }}>
-            Intelligent cinema assistant{city ? ` · ${city}` : ''}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close assistant"
-          style={{
-            backgroundColor: '#27272a',
-            color: '#e4e4e7',
-            border: 'none',
-            borderRadius: '0.375rem',
-            padding: '0.35rem 0.65rem',
-            fontSize: '0.75rem',
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
-        >
-          Close
-        </button>
-      </header>
-
-      <div
-        style={{
-          flex: 1,
-          overflowY: 'auto',
-          padding: '1rem',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '0.75rem',
-          fontSize: '0.875rem',
-          lineHeight: 1.45,
-        }}
-      >
-        {messages.map((msg, idx) => (
-          <div
-            key={idx}
-            style={{
-              alignSelf: msg.role === 'USER' ? 'flex-end' : 'flex-start',
-              maxWidth: '85%',
-              padding: '0.6rem 0.85rem',
-              borderRadius: '0.65rem',
-              backgroundColor: msg.role === 'USER' ? '#E50914' : '#18181b',
-              color: msg.role === 'USER' ? '#ffffff' : '#e4e4e7',
-              border: msg.role === 'USER' ? 'none' : '1px solid #27272a',
-            }}
-          >
-            {msg.content}
-          </div>
-        ))}
-        {loading && (
-          <div
-            style={{
-              alignSelf: 'flex-start',
-              padding: '0.6rem 0.85rem',
-              borderRadius: '0.65rem',
-              backgroundColor: '#18181b',
-              color: '#a1a1aa',
-              border: '1px solid #27272a',
-            }}
-          >
-            Thinking...
-          </div>
-        )}
-      </div>
-
-      <form
-        onSubmit={handleSend}
-        style={{
-          display: 'flex',
-          gap: '0.5rem',
-          padding: '0.75rem',
-          borderTop: '1px solid #27272a',
-          backgroundColor: '#111116',
-        }}
-      >
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask about movies, showtimes..."
-          style={{
-            flex: 1,
-            backgroundColor: '#18181b',
-            color: '#ffffff',
-            border: '1px solid #3f3f46',
-            borderRadius: '0.5rem',
-            padding: '0.55rem 0.75rem',
-            fontSize: '0.85rem',
-            outline: 'none',
-          }}
-        />
-        <button
-          type="submit"
-          disabled={loading}
-          style={{
-            backgroundColor: '#E50914',
-            color: '#ffffff',
-            border: 'none',
-            borderRadius: '0.5rem',
-            padding: '0.55rem 0.9rem',
-            fontSize: '0.85rem',
-            fontWeight: 600,
-            cursor: loading ? 'not-allowed' : 'pointer',
-            opacity: loading ? 0.6 : 1,
-          }}
-        >
-          Send
-        </button>
-      </form>
-    </aside>
-  );
-};
+  return <aside className="cx-ai-drawer" aria-label="CineX AI Assistant">
+    <header className="cx-ai-header"><div className="cx-ai-heading"><span className="cx-ai-avatar"><Sparkles size={16} /></span><div><h3>CineX Assistant</h3><p><span className="cx-ai-status-dot" /> {city ? `Live for ${city}` : "Your movie companion"}</p></div></div><div className="cx-ai-header-actions"><button type="button" className="cx-ai-icon-btn" onClick={reset} aria-label="Start a new conversation"><RotateCcw size={15} /></button><button type="button" className="cx-ai-icon-btn" onClick={onClose} aria-label="Close assistant"><X size={17} /></button></div></header>
+    <div className="cx-ai-messages" ref={scrollRef}><div className="cx-ai-intro"><Bot size={18} /><span>Ask naturally. I’ll use your selected city when checking shows.</span></div>
+      {messages.map((message, index) => <div key={`${message.messageId ?? "local"}-${index}`} className={`cx-ai-message cx-ai-message-${message.role.toLowerCase()}`}><div className="cx-ai-bubble">{message.content}</div>{message.role === "ASSISTANT" && message.messageId && <div className="cx-ai-message-actions"><button type="button" onClick={() => void copy(message)} aria-label="Copy response">{copiedId === message.messageId ? <Check size={13} /> : <Copy size={13} />}</button><button type="button" className={message.feedback === "up" ? "active" : ""} onClick={() => void feedback(message, "up")} aria-label="Helpful response"><ThumbsUp size={13} /></button><button type="button" className={message.feedback === "down" ? "active" : ""} onClick={() => void feedback(message, "down")} aria-label="Unhelpful response"><ThumbsDown size={13} /></button></div>}</div>)}
+      {messages.length === 1 && !loading && <div className="cx-ai-quick-prompts"><span>Try asking</span>{prompts.map((prompt) => <button key={prompt} type="button" onClick={() => void sendMessage(prompt)}>{prompt}<ChevronRight size={13} /></button>)}</div>}
+      {loading && <div className="cx-ai-message cx-ai-message-assistant"><div className="cx-ai-bubble cx-ai-thinking"><span /><span /><span /></div></div>}
+    </div>
+    <form className="cx-ai-composer" onSubmit={submit}><div className="cx-ai-input-wrap"><MessageCircle size={16} aria-hidden="true" /><input ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask about movies or showtimes…" aria-label="Message CineX Assistant" maxLength={500} disabled={loading} /><span className="cx-ai-char-count">{input.length}/500</span></div><button className="cx-ai-send-btn" type="submit" disabled={!input.trim() || loading} aria-label="Send message"><Send size={16} /></button></form>
+  </aside>;
+}
