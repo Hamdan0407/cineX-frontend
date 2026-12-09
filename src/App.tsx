@@ -1178,6 +1178,38 @@ export default function App() {
     [selectedSeats]
   );
 
+  const openPayment = async () => {
+    if (currentShowId == null || selectedSeats.length === 0) return;
+
+    // Revalidate against the server immediately before checkout. WebSocket
+    // updates can arrive just after a seat map was rendered, especially on
+    // mobile networks, so the rendered AVAILABLE state must not be trusted
+    // for the final transition into payment.
+    try {
+      const res = await api.get(`/api/shows/${currentShowId}/seats`, { skipAuth: true });
+      const latestSeats = Array.isArray(res.data) ? res.data : [];
+      setShowSeats(latestSeats);
+      const unavailable = selectedSeats.filter((selected) => {
+        const latest = latestSeats.find((seat: CineXSeat) => seat.seatId === selected.seatId);
+        return !latest || latest.status === "BOOKED";
+      });
+      if (unavailable.length > 0) {
+        const unavailableIds = new Set(unavailable.map((seat) => seat.seatId));
+        setSelectedSeats((prev) => prev.filter((seat) => !unavailableIds.has(seat.seatId)));
+        toast.warning("Seat no longer available", {
+          description: `${unavailable.map((seat) => seat.id).join(", ")} was just booked. Please choose another seat.`,
+        });
+        return;
+      }
+      setPaymentError("");
+      setPaymentSuccess(false);
+      setIsSeatOpen(false);
+      setIsPaymentOpen(true);
+    } catch {
+      toast.error("Could not verify seat availability", { description: "Please try again before paying." });
+    }
+  };
+
   const clearCityDependentBookingState = useCallback(() => {
     setIsSeatOpen(false);
     setIsPaymentOpen(false);
@@ -1400,7 +1432,27 @@ export default function App() {
       })
       .catch(err => {
         console.error("Payment/Booking Error:", err);
-        setPaymentError(getApiErrorMessage(err, "Payment Failed: Seat already booked or server error. Please retry."));
+        const message = getApiErrorMessage(err, "Payment Failed: Seat already booked or server error. Please retry.");
+        const conflict = err?.response?.status === 409 || /already booked|occupied|unavailable/i.test(message);
+        if (conflict && currentShowId != null) {
+          api.get(`/api/shows/${currentShowId}/seats`, { skipAuth: true })
+            .then(res => {
+              const latestSeats = Array.isArray(res.data) ? res.data : [];
+              setShowSeats(latestSeats);
+              const bookedIds = new Set(
+                latestSeats
+                  .filter((seat: CineXSeat): seat is CineXSeat & { seatId: number } => seat.status === "BOOKED" && seat.seatId != null)
+                  .map((seat) => seat.seatId)
+              );
+              setSelectedSeats(prev => prev.filter(seat => seat.seatId == null || !bookedIds.has(seat.seatId)));
+            })
+            .catch(() => {});
+          setIsPaymentOpen(false);
+          setPaymentError("");
+          toast.warning("Seat no longer available", { description: "The selected seat was booked moments ago. Choose another seat." });
+        } else {
+          setPaymentError(message);
+        }
         setProcessing(false);
       });
   };
@@ -2444,13 +2496,7 @@ export default function App() {
                 setIsSeatOpen(false);
                 openSignIn();
               } else {
-                setPaymentError("");
-                setPaymentSuccess(false);
-                // Close the full-screen seat layer before opening checkout. The
-                // seat layer intentionally sits above normal modals on mobile;
-                // leaving it open makes the payment dialog unreachable.
-                setIsSeatOpen(false);
-                setIsPaymentOpen(true);
+                void openPayment();
               }
             }}
           >
