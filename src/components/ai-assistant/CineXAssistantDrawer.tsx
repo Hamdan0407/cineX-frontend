@@ -59,6 +59,7 @@ export const CineXAssistantDrawer: React.FC<CineXAssistantDrawerProps> = ({
   return (
     <aside
       aria-label="CineX AI Assistant"
+      className="cx-ai-drawer"
       style={{
         position: 'fixed',
         bottom: '1.25rem',

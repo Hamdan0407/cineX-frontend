@@ -576,6 +576,11 @@ main{display:block;position:relative;z-index:0}
   .cx-wishlist-hero{padding:1.25rem;border-radius:16px}
   .cx-show-bar{bottom:56px;padding:.85rem 1rem}
   .cx-location span{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html,body{overflow-x:hidden}
+  .cx-filters{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:.25rem;-webkit-overflow-scrolling:touch}
+  .cx-filters::-webkit-scrollbar{display:none}
+  .cx-ai-fab{bottom:4.75rem!important;right:.85rem!important}
+  .cx-ai-drawer{bottom:4.5rem!important;left:.75rem!important;right:.75rem!important;width:auto!important;height:65vh!important;max-height:460px!important}
 }
 @media(max-width:480px){
   .detail-top-row{gap:.85rem}

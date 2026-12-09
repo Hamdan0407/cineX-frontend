@@ -1935,6 +1935,7 @@ export default function App() {
           type="button"
           onClick={() => setAiAssistantOpen(true)}
           aria-label="Open CineX AI Assistant"
+          className="cx-ai-fab"
           style={{
             position: "fixed",
             bottom: "1.5rem",
