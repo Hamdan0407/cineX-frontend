@@ -101,7 +101,7 @@ export function SeatMap({ seats, selectedSeatIds, liveSeatStatus, currentUserId,
       <div className="cx-seat-map-scroll">
         <div
           className="cx-seat-map"
-          style={{ transform: `scale(${zoom})`, transformOrigin: "top center", transition: "transform 0.15s ease" }}
+          style={{ transform: `scale(${zoom})`, transformOrigin: "top left", transition: "transform 0.15s ease" }}
         >
         {sortedRows.map(([rowLabel, rowSeats]) => {
           const sorted = [...rowSeats].sort((a, b) => {
