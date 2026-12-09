@@ -41,6 +41,7 @@ main{display:block;position:relative;z-index:0}
 .cx-mobile-search{display:none;padding:.65rem 1rem;border-top:1px solid var(--border);background:var(--bg)}
 .cx-mobile-search .cx-search{max-width:none}
 .cx-movie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:1rem}
+.cx-movie-grid .cx-movie-card{min-width:0;width:100%}
 .cx-empty-state{color:var(--text2);padding:2rem 0;font-size:.95rem;text-align:center}
 .cx-all-movies-title{margin:0;color:var(--text);font-size:1.7rem;font-weight:800;letter-spacing:-.02em}
 .cx-all-movies-subtitle{margin:.3rem 0 0;color:var(--text2);font-size:.9rem}
@@ -105,7 +106,7 @@ main{display:block;position:relative;z-index:0}
 .cx-carousel-btn:hover{background:rgba(20,20,20,.95);border-color:rgba(255,255,255,.2);transform:translateY(-1px)}
 .cx-carousel-btn-prev{left:-.35rem}
 .cx-carousel-btn-next{right:-.35rem}
-.cx-movie-card{flex:0 0 210px;cursor:pointer;transition:transform .22s ease;scroll-snap-align:start}
+.cx-movie-card{display:flex;flex-direction:column;flex:0 0 210px;width:210px;min-width:0;cursor:pointer;transition:transform .22s ease;scroll-snap-align:start}
 .cx-movie-card:hover{transform:translateY(-4px)}
 .cx-poster-wrap{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:2/3;margin-bottom:.65rem;background:var(--surface2);box-shadow:0 8px 22px rgba(0,0,0,.45)}
 .cx-poster-wrap img{width:100%;height:100%;object-fit:cover;display:block}
@@ -117,8 +118,8 @@ main{display:block;position:relative;z-index:0}
 .cx-wish-btn{position:absolute;top:.55rem;left:.55rem;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;z-index:2;transition:background var(--transition),transform var(--transition)}
 .cx-wish-btn:hover{background:rgba(0,0,0,.85);transform:scale(1.05)}
 .cx-wish-btn.active{border-color:rgba(229,9,20,.45)}
-.cx-bms-title{font-size:1.05rem;font-weight:700;margin-bottom:.2rem;line-height:1.25;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.cx-bms-genres{font-size:.82rem;color:#8E95A3;line-height:1.35;margin-bottom:.35rem;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.cx-bms-title{font-size:1.05rem;font-weight:700;margin-bottom:.2rem;line-height:1.25;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em;overflow-wrap:anywhere}
+.cx-bms-genres{font-size:.82rem;color:#8E95A3;line-height:1.35;margin-bottom:.35rem;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;min-height:1.35em;overflow-wrap:anywhere}
 .cx-movie-availability{font-size:.68rem;color:var(--text3);margin-bottom:.3rem}
 .cx-format-badges{display:flex;flex-wrap:wrap;gap:.32rem}
 .cx-format-pill{font-size:.62rem;font-weight:700;padding:.14rem .42rem;border:1px solid rgba(255,255,255,.16);border-radius:4px;color:var(--text2);letter-spacing:.02em;background:rgba(255,255,255,.02)}
@@ -569,7 +570,7 @@ main{display:block;position:relative;z-index:0}
   .cx-mobile-nav{display:block}
   body{padding-bottom:70px}
   .seat-btn{width:24px;height:24px}
-  .cx-movie-card{flex-basis:156px}
+  .cx-movie-card{flex-basis:156px;width:156px}
   .cx-carousel-btn{display:none}
   .city-modal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cx-past-ticket-card{grid-template-columns:1fr;gap:.75rem}
@@ -583,7 +584,7 @@ main{display:block;position:relative;z-index:0}
   .cx-ai-fab{bottom:4.75rem!important;right:.85rem!important}
   .cx-ai-drawer{bottom:4.5rem!important;left:.75rem!important;right:.75rem!important;width:auto!important;height:65vh!important;max-height:460px!important}
   .cx-filter-btn{white-space:nowrap;flex-shrink:0}
-  .cx-movie-card{flex:0 0 148px}
+  .cx-movie-row .cx-movie-card{flex:0 0 148px;width:148px;min-width:148px}
 }
 body.modal-open .cx-ai-fab{display:none!important}
 .cx-seat-map-viewport{position:relative;flex:1;min-height:180px;width:100%;overflow:hidden;touch-action:none;user-select:none;overscroll-behavior:none}
