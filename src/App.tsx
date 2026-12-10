@@ -35,6 +35,7 @@ import { isClerkPublishableKeyValid } from "./utils/clerkConfig";
 import {
   fetchShowsForTmdbMovie,
   fetchGoogleTheatres,
+  fetchMovieGluShowtimes,
   fetchBookableMovies,
   fetchTmdbMovieDetails,
   fetchTmdbMovieCredits,
@@ -202,6 +203,8 @@ export default function App() {
   const [showsLoading,   setShowsLoading]   = useState(false);
   const [showsError,     setShowsError]     = useState("");
   const [discoveredTheatresLoading, setDiscoveredTheatresLoading] = useState(false);
+  const [movieGluShowtimes, setMovieGluShowtimes] = useState<any>(null);
+  const [movieGluLoading, setMovieGluLoading] = useState(false);
   const [detailLoading,  setDetailLoading]  = useState(false);
   const [detailExtrasError, setDetailExtrasError] = useState("");
   const [movieCast,      setMovieCast]      = useState<TmdbCastMember[]>([]);
@@ -828,6 +831,12 @@ export default function App() {
     setDiscoveredTheatresLoading(true);
     fetchGoogleTheatres(currentCity).then(setDiscoveredTheatres).catch(() => setDiscoveredTheatres([])).finally(() => setDiscoveredTheatresLoading(false));
   }, [isBookingMode, currentCity]);
+
+  useEffect(() => {
+    if (!isBookingMode || !currentMovie?.title || !selectedDetailDate) return;
+    setMovieGluLoading(true);
+    fetchMovieGluShowtimes(currentMovie.title, selectedDetailDate).then(setMovieGluShowtimes).catch(() => setMovieGluShowtimes(null)).finally(() => setMovieGluLoading(false));
+  }, [isBookingMode, currentMovie?.title, selectedDetailDate]);
 
   const bookMovieFromBanner = (movie: any) => {
     handleMovieClick(movie);
@@ -2336,7 +2345,13 @@ export default function App() {
                     <section className="discovered-theatres" aria-label={`Theatres discovered in ${currentCity}`}>
                       <div className="discovered-theatres-heading"><div><h2>Nearby theatres</h2><p>Real theatres found in {currentCity}</p></div><span>Google Places</span></div>
                       {discoveredTheatresLoading ? <p className="discovered-theatres-state">Finding theatres…</p> : discoveredTheatres.length === 0 ? <p className="discovered-theatres-state">No nearby theatres found.</p> : <div className="discovered-theatre-grid">{discoveredTheatres.map((theatre) => <article className="discovered-theatre-card" key={theatre.placeId}><span className="theatre-brand-icon"><img src={getTheatreLogo(theatre.name)} alt="" /></span><div><h3>{theatre.name}</h3><p>{theatre.address || "Address unavailable"}</p>{theatre.rating ? <small>★ {theatre.rating.toFixed(1)}</small> : null}</div><span className="discovered-badge">Discovery only</span></article>)}</div>}
-                    </section>
+              </section>
+              {(movieGluLoading || movieGluShowtimes?.cinemas?.length) ? (
+                <section className="discovered-theatres movieglu-showtimes" aria-label="External MovieGlu showtimes">
+                  <div className="discovered-theatres-heading"><div><h2>Live cinema showtimes</h2><p>External listings for {currentCity}; seats and payment remain CineX-only.</p></div><span>MovieGlu</span></div>
+                  {movieGluLoading ? <p className="discovered-theatres-state">Loading live showtimes…</p> : movieGluShowtimes.cinemas.map((cinema: any) => <article className="discovered-theatre-card" key={cinema.cinema_id || cinema.cinema_name}><span className="theatre-brand-icon">🎬</span><div><h3>{cinema.cinema_name || "Cinema"}</h3><p>{cinema.address || "Address unavailable"}</p><div className="showtimes-list">{Object.entries(cinema.showings || {}).flatMap(([format, value]: any) => (value.times || []).map((time: any) => <span className="showtime-pill" key={`${format}-${time.start_time}`}><span className="showtime-time">{time.start_time}</span><span className="showtime-type">{format}</span></span>))}</div></div><span className="discovered-badge">External</span></article>)}
+                </section>
+              ) : null}
               <div className="cx-date-row">
                 <div className="cx-date-label">CITY</div>
                 <div className="cx-date-pills">

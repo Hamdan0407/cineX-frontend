@@ -26,6 +26,12 @@ export async function fetchGoogleTheatres(city: string): Promise<GoogleTheatre[]
   const res = await api.get<GoogleTheatre[]>(`/api/theatres?city=${encodeURIComponent(city)}`);
   return res.data || [];
 }
+export type MovieGluCinema = { cinema_id?: number; cinema_name?: string; address?: string; showings?: Record<string, { times?: Array<{ start_time?: string; end_time?: string }> }> };
+export type MovieGluShowtimes = { film?: { film_name?: string }; cinemas?: MovieGluCinema[]; state?: string; message?: string };
+export async function fetchMovieGluShowtimes(title: string, date: string): Promise<MovieGluShowtimes> {
+  const res = await api.get<MovieGluShowtimes>(`/api/movieglu/showtimes/by-title?title=${encodeURIComponent(title)}&date=${encodeURIComponent(date)}`, { skipAuth: true });
+  return res.data || {};
+}
 
 export type CitySearchResultDto = {
   id: string;
