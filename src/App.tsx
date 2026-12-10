@@ -577,7 +577,10 @@ export default function App() {
   }, [isLoaded, user?.id, fetchUserBookings]);
 
   const allNowShowingMovies = useMemo(() => {
-    const tmdbMoviesById = new Map(moviesNowPlaying.map((movie) => [Number(movie.id), movie]));
+    const tmdbCatalogMovies = [...moviesNowPlaying, ...moviesTrending, ...moviesUpcoming];
+    const tmdbMoviesById = new Map(tmdbCatalogMovies.map((movie) => [Number(movie.id), movie]));
+    const normalizeTitle = (title: unknown) => String(title || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const tmdbMoviesByTitle = new Map(tmdbCatalogMovies.map((movie) => [normalizeTitle(movie.title), movie]));
     const visible = buildNowShowingDisplay(
       moviesNowPlaying,
       cityBookableTmdbIds,
@@ -591,16 +594,22 @@ export default function App() {
     const seenTitles = new Set([...visible, ...inventoryOnlyMovies].map((movie) => String(movie.title || "").trim().toLowerCase()));
     const externalMovies = externalBookmyshowMovies
       .filter((movie) => movie.title && !seenTitles.has(movie.title.trim().toLowerCase()))
-      .map((movie, index) => ({
-        id: -(1000000 + index), tmdbId: -(1000000 + index), title: movie.title,
-        poster_path: movie.posterUrl || null, backdrop_path: movie.posterUrl || null,
-        original_language: (movie.languages?.[0] || "en").slice(0, 2).toLowerCase(),
-        spoken_languages: (movie.languages || []).map((name) => ({ english_name: name, iso_639_1: name.slice(0, 2).toLowerCase() })),
-        genre_label: "Cinema", formats: movie.formats || [], vote_average: 0, vote_count: 0,
-        externalOnly: true,
-      }));
+      .map((movie, index) => {
+        const tmdbMovie = tmdbMoviesByTitle.get(normalizeTitle(movie.title));
+        if (tmdbMovie) {
+          return { ...tmdbMovie, formats: movie.formats || tmdbMovie.formats || [], externalOnly: false };
+        }
+        return {
+          id: -(1000000 + index), tmdbId: -(1000000 + index), title: movie.title,
+          poster_path: movie.posterUrl || null, backdrop_path: movie.posterUrl || null,
+          original_language: (movie.languages?.[0] || "en").slice(0, 2).toLowerCase(),
+          spoken_languages: (movie.languages || []).map((name) => ({ english_name: name, iso_639_1: name.slice(0, 2).toLowerCase() })),
+          genre_label: "Cinema", formats: movie.formats || [], vote_average: 0, vote_count: 0,
+          externalOnly: true,
+        };
+      });
     return [...visible, ...inventoryOnlyMovies, ...externalMovies];
-  }, [moviesNowPlaying, cityBookableTmdbIds, cityBookableMeta, externalBookmyshowMovies]);
+  }, [moviesNowPlaying, moviesTrending, moviesUpcoming, cityBookableTmdbIds, cityBookableMeta, externalBookmyshowMovies]);
 
   const nowShowingMovies = useMemo(
     () => filterMoviesByLanguage(allNowShowingMovies, homeScreeningLang),
