@@ -37,7 +37,9 @@ export function getApiBaseUrl(
 }
 
 const API_BASE = getApiBaseUrl();
-const API_REQUEST_TIMEOUT_MS = 15_000;
+// Render's free backend can cold-start after inactivity. Give it enough time
+// to wake up instead of showing a false "Unable to load" error at 15 seconds.
+const API_REQUEST_TIMEOUT_MS = 90_000;
 
 type TokenGetter = () => Promise<string | null>;
 

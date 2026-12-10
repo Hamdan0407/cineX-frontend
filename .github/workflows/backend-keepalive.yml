@@ -1,0 +1,13 @@
+name: Keep CineX backend warm
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wake Render backend
+        run: curl --fail --silent --show-error --max-time 80 https://cinex-backend-rhjw.onrender.com/actuator/health
