@@ -44,7 +44,6 @@ import {
 import {
   buildNowShowingDisplay,
   buildHeroCarouselMovies,
-  formatShowDate,
   formatShowTime,
   formatReleaseDate,
   formatRuntime,
@@ -1500,7 +1499,8 @@ export default function App() {
   }, [isHistoryOpen, isSignedIn, userBookings]);
 
   const languageFilteredShows = shows.filter((show) =>
-    detailScreeningLang === "all" || show.screeningLanguage === detailScreeningLang
+    detailScreeningLang === "all" ||
+    (show.screeningLanguage || "").trim().toLowerCase() === detailScreeningLang.trim().toLowerCase()
   );
   const filteredShowsForDate = languageFilteredShows.filter(s => !selectedDetailDate || s.showDate === selectedDetailDate);
   const showDates = [...new Set(languageFilteredShows.map(s => s.showDate))].sort();
@@ -1542,7 +1542,6 @@ export default function App() {
     return Array.from(groups.values());
   }, [filteredShowsForDate, currentCity]);
 
-  const formatShowDateLabel = formatShowDate;
 
   const renderFooter = () => (
     <footer className="cx-footer">
@@ -2318,14 +2317,18 @@ export default function App() {
               {showDates.length > 0 && (
                 <div className="cx-date-row">
                   <div className="cx-date-label">SELECT DATE</div>
-                  <div className="cx-date-pills">
+                  <div className="cx-date-pills cx-date-rail">
+                    <span className="cx-date-month" aria-hidden="true">
+                      {new Date(`${showDates[0]}T00:00:00`).toLocaleDateString("en-US", { month: "short" }).toUpperCase()}
+                    </span>
                     {showDates.map(date => (
                       <button
                         key={date}
-                        className={`cx-date-pill ${selectedDetailDate === date ? "active" : ""}`}
+                        className={`cx-date-pill cx-date-rail-item ${selectedDetailDate === date ? "active" : ""}`}
                         onClick={() => { setSelectedDetailDate(date); setSelectedShow(null); }}
                       >
-                        {formatShowDateLabel(date)}
+                        <strong>{new Date(`${date}T00:00:00`).getDate()}</strong>
+                        <span>{new Date(`${date}T00:00:00`).toLocaleDateString("en-US", { weekday: "short" }).toUpperCase()}</span>
                       </button>
                     ))}
                   </div>
