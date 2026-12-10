@@ -61,6 +61,7 @@ import {
   extractTmdbGenres,
   enrichTmdbWithCatalog,
   mapCatalogMovieToDisplay,
+  mapBookableToDisplay,
   parseTmdbCredits,
   parseTmdbPayload,
   mapTmdbSimilarMovie,
@@ -576,12 +577,18 @@ export default function App() {
   }, [isLoaded, user?.id, fetchUserBookings]);
 
   const allNowShowingMovies = useMemo(() => {
-    return buildNowShowingDisplay(
+    const tmdbMoviesById = new Map(moviesNowPlaying.map((movie) => [Number(movie.id), movie]));
+    const visible = buildNowShowingDisplay(
       moviesNowPlaying,
       cityBookableTmdbIds,
       cityBookableMeta,
       "all"
     );
+    const visibleIds = new Set(visible.map((movie) => Number(movie.id)));
+    const inventoryOnlyMovies = Object.values(cityBookableMeta)
+      .filter((movie) => !visibleIds.has(Number(movie.tmdbId)))
+      .map((movie) => mapBookableToDisplay(movie, tmdbMoviesById.get(Number(movie.tmdbId))));
+    return [...visible, ...inventoryOnlyMovies];
   }, [moviesNowPlaying, cityBookableTmdbIds, cityBookableMeta]);
 
   const nowShowingMovies = useMemo(
