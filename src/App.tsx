@@ -794,6 +794,8 @@ export default function App() {
 
   useEffect(() => {
     if (!isDetailOpen) return;
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    if (detailRef.current) detailRef.current.scrollTop = 0;
     if (!window.history.state?.cinexDetail) {
       window.history.pushState({ ...window.history.state, cinexDetail: true }, "");
     }
