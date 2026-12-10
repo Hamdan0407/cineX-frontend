@@ -734,7 +734,6 @@ export default function App() {
 
     if (movie.externalOnly) {
       setDetailLoading(false);
-      setIsBookingMode(true);
       return;
     }
 
