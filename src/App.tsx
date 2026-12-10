@@ -36,6 +36,7 @@ import {
   fetchShowsForTmdbMovie,
   fetchGoogleTheatres,
   fetchMovieGluShowtimes,
+  fetchExternalBookmyshowMovies,
   fetchBookableMovies,
   fetchTmdbMovieDetails,
   fetchTmdbMovieCredits,
@@ -44,6 +45,7 @@ import {
   fetchMovieTrailer,
   type CineXShow,
   type GoogleTheatre,
+  type ExternalBookmyshowMovie,
 } from "./services/cinemaApi";
 import {
   buildNowShowingDisplay,
@@ -205,6 +207,8 @@ export default function App() {
   const [discoveredTheatresLoading, setDiscoveredTheatresLoading] = useState(false);
   const [movieGluShowtimes, setMovieGluShowtimes] = useState<any>(null);
   const [movieGluLoading, setMovieGluLoading] = useState(false);
+  const [externalBookmyshowMovies, setExternalBookmyshowMovies] = useState<ExternalBookmyshowMovie[]>([]);
+  const [externalBookmyshowLoading, setExternalBookmyshowLoading] = useState(false);
   const [detailLoading,  setDetailLoading]  = useState(false);
   const [detailExtrasError, setDetailExtrasError] = useState("");
   const [movieCast,      setMovieCast]      = useState<TmdbCastMember[]>([]);
@@ -837,6 +841,12 @@ export default function App() {
     setMovieGluLoading(true);
     fetchMovieGluShowtimes(currentMovie.title, selectedDetailDate).then(setMovieGluShowtimes).catch(() => setMovieGluShowtimes(null)).finally(() => setMovieGluLoading(false));
   }, [isBookingMode, currentMovie?.title, selectedDetailDate]);
+
+  useEffect(() => {
+    if (!isBookingMode || !currentCity) return;
+    setExternalBookmyshowLoading(true);
+    fetchExternalBookmyshowMovies(currentCity, 1).then(setExternalBookmyshowMovies).catch(() => setExternalBookmyshowMovies([])).finally(() => setExternalBookmyshowLoading(false));
+  }, [isBookingMode, currentCity]);
 
   const bookMovieFromBanner = (movie: any) => {
     handleMovieClick(movie);
@@ -2352,6 +2362,10 @@ export default function App() {
                   {movieGluLoading ? <p className="discovered-theatres-state">Loading live showtimes…</p> : movieGluShowtimes.state ? <p className="discovered-theatres-state" role="status">{movieGluShowtimes.message || "MovieGlu showtimes are unavailable."}</p> : !movieGluShowtimes.cinemas?.length ? <p className="discovered-theatres-state">MovieGlu has no listings for this film and date.</p> : movieGluShowtimes.cinemas.map((cinema: any) => <article className="discovered-theatre-card" key={cinema.cinema_id || cinema.cinema_name}><span className="theatre-brand-icon">🎬</span><div><h3>{cinema.cinema_name || "Cinema"}</h3><p>{cinema.address || "Address unavailable"}</p><div className="showtimes-list">{Object.entries(cinema.showings || {}).flatMap(([format, value]: any) => (value.times || []).map((time: any) => <span className="showtime-pill" key={`${format}-${time.start_time}`}><span className="showtime-time">{time.start_time}</span><span className="showtime-type">{format}</span></span>))}</div></div><span className="discovered-badge">External</span></article>)}
                 </section>
               ) : null}
+              <section className="discovered-theatres movieglu-showtimes" aria-label="External BookMyShow listings">
+                <div className="discovered-theatres-heading"><div><h2>Live BookMyShow listings</h2><p>Actual {currentCity} listings; external tickets are not bookable through CineX.</p></div><span>BookMyShow</span></div>
+                {externalBookmyshowLoading ? <p className="discovered-theatres-state">Loading city listings…</p> : externalBookmyshowMovies.length === 0 ? <p className="discovered-theatres-state">No external movie listings are available for {currentCity}.</p> : externalBookmyshowMovies.map((movie) => <article className="discovered-theatre-card" key={movie.id || movie.title}><span className="theatre-brand-icon">🎟️</span><div><h3>{movie.title || "Movie"}</h3><p>{movie.languages?.join(" • ") || "Language unavailable"} {movie.formats?.length ? `• ${movie.formats.join(", ")}` : ""}</p><div className="showtimes-list">{(movie.showtimes || []).slice(0, 12).map((show, index) => <span className="showtime-pill" key={`${movie.id}-${show.cinemaCode}-${show.startAt || index}`}><span className="showtime-time">{show.time || show.startAt || "Time unavailable"}</span><span className="showtime-type">{show.cinemaName || "Cinema"} · {show.format || "Format n/a"}{show.prices?.length ? ` · ₹${Math.min(...show.prices.map((p) => p.price ?? Number.MAX_SAFE_INTEGER))}` : ""}</span></span>)}</div></div><span className="discovered-badge">External</span></article>)}
+              </section>
               <div className="cx-date-row">
                 <div className="cx-date-label">CITY</div>
                 <div className="cx-date-pills">

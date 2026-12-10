@@ -32,6 +32,15 @@ export async function fetchMovieGluShowtimes(title: string, date: string): Promi
   const res = await api.get<MovieGluShowtimes>(`/api/movieglu/showtimes/by-title?title=${encodeURIComponent(title)}&date=${encodeURIComponent(date)}`, { skipAuth: true });
   return res.data || {};
 }
+export type ExternalBookmyshowMovie = {
+  id?: string; title?: string; city?: string; languages?: string[]; formats?: string[];
+  priceFrom?: number; priceTo?: number; currency?: string; availability?: string;
+  posterUrl?: string; showtimes?: Array<{ date?: string; time?: string; startAt?: string; cinemaName?: string; cinemaCode?: string; language?: string; format?: string; status?: string; prices?: Array<{ seatType?: string; price?: number; availability?: string }> }>;
+};
+export async function fetchExternalBookmyshowMovies(city: string, showtimeDays = 1): Promise<ExternalBookmyshowMovie[]> {
+  const res = await api.get<ExternalBookmyshowMovie[]>(`/api/external/bookmyshow/movies?city=${encodeURIComponent(city)}&showtimeDays=${showtimeDays}&maxItems=20`, { skipAuth: true });
+  return Array.isArray(res.data) ? res.data : [];
+}
 
 export type CitySearchResultDto = {
   id: string;
