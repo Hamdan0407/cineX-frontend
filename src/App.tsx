@@ -2314,9 +2314,12 @@ export default function App() {
                       <button type="button" className="detail-booking-back" onClick={() => setIsBookingMode(false)}>
                         <ArrowLeft size={18} /> Back to movie details
                       </button>
-                      <div>
-                        <h1>{currentMovie?.title}</h1>
-                        <p>Choose your theatre, date and showtime in {currentCity}</p>
+                      <div className="detail-booking-movie">
+                        <img src={resolveMediaUrl(currentMovie?.poster_path, "poster")} alt="" />
+                        <div>
+                          <h1>{currentMovie?.title}</h1>
+                          <p>{currentMovie?.original_language ? getLangLabel(currentMovie.original_language) : "Movie"} • Choose a theatre and showtime in {currentCity}</p>
+                        </div>
                       </div>
                     </div>
               <div className="cx-date-row">
@@ -2382,6 +2385,7 @@ export default function App() {
               {groupedTheatreShows.map((group) => (
                 <div key={group.theatreId} className="theatre-card">
                   <div className="theatre-info">
+                    <span className="theatre-brand-icon" aria-hidden="true"><Film size={20} /></span>
                     <h3>{group.theatreName}</h3>
                     <p>{group.city} • {group.screenName}</p>
                   </div>
