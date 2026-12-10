@@ -33,7 +33,7 @@ export async function fetchMovieGluShowtimes(title: string, date: string): Promi
   return res.data || {};
 }
 export type ExternalBookmyshowMovie = {
-  id?: string; title?: string; city?: string; languages?: string[]; formats?: string[];
+  id?: string; title?: string; city?: string; languages?: string[]; formats?: string[]; scrapedAt?: string; url?: string;
   priceFrom?: number; priceTo?: number; currency?: string; availability?: string;
   posterUrl?: string; showtimes?: Array<{ date?: string; time?: string; startAt?: string; cinemaName?: string; cinemaCode?: string; language?: string; format?: string; status?: string; prices?: Array<{ seatType?: string; price?: number; availability?: string }> }>;
 };

@@ -209,6 +209,7 @@ export default function App() {
   const [movieGluLoading, setMovieGluLoading] = useState(false);
   const [externalBookmyshowMovies, setExternalBookmyshowMovies] = useState<ExternalBookmyshowMovie[]>([]);
   const [externalBookmyshowLoading, setExternalBookmyshowLoading] = useState(false);
+  const [selectedExternalMovieId, setSelectedExternalMovieId] = useState<string | null>(null);
   const [detailLoading,  setDetailLoading]  = useState(false);
   const [detailExtrasError, setDetailExtrasError] = useState("");
   const [movieCast,      setMovieCast]      = useState<TmdbCastMember[]>([]);
@@ -832,6 +833,7 @@ export default function App() {
 
   useEffect(() => {
     if (!isBookingMode || !currentCity) return;
+    setSelectedExternalMovieId(null);
     setDiscoveredTheatresLoading(true);
     fetchGoogleTheatres(currentCity).then(setDiscoveredTheatres).catch(() => setDiscoveredTheatres([])).finally(() => setDiscoveredTheatresLoading(false));
   }, [isBookingMode, currentCity]);
@@ -2364,7 +2366,7 @@ export default function App() {
               ) : null}
               <section className="discovered-theatres movieglu-showtimes" aria-label="External BookMyShow listings">
                 <div className="discovered-theatres-heading"><div><h2>Live BookMyShow listings</h2><p>Actual {currentCity} listings; external tickets are not bookable through CineX.</p></div><span>BookMyShow</span></div>
-                {externalBookmyshowLoading ? <p className="discovered-theatres-state">Loading city listings…</p> : externalBookmyshowMovies.length === 0 ? <p className="discovered-theatres-state">No external movie listings are available for {currentCity}.</p> : externalBookmyshowMovies.map((movie) => <article className="discovered-theatre-card" key={movie.id || movie.title}><span className="theatre-brand-icon">🎟️</span><div><h3>{movie.title || "Movie"}</h3><p>{movie.languages?.join(" • ") || "Language unavailable"} {movie.formats?.length ? `• ${movie.formats.join(", ")}` : ""}</p><div className="showtimes-list">{(movie.showtimes || []).slice(0, 12).map((show, index) => <span className="showtime-pill" key={`${movie.id}-${show.cinemaCode}-${show.startAt || index}`}><span className="showtime-time">{show.time || show.startAt || "Time unavailable"}</span><span className="showtime-type">{show.cinemaName || "Cinema"} · {show.format || "Format n/a"}{show.prices?.length ? ` · ₹${Math.min(...show.prices.map((p) => p.price ?? Number.MAX_SAFE_INTEGER))}` : ""}</span></span>)}</div></div><span className="discovered-badge">External</span></article>)}
+                {externalBookmyshowLoading ? <p className="discovered-theatres-state">Loading city listings…</p> : externalBookmyshowMovies.length === 0 ? <p className="discovered-theatres-state">No external movie listings are available for {currentCity}.</p> : (() => { const selected = selectedExternalMovieId ? externalBookmyshowMovies.filter((m) => (m.id || m.title) === selectedExternalMovieId) : externalBookmyshowMovies; const updated = externalBookmyshowMovies.map((m) => m.scrapedAt).filter(Boolean).sort().at(-1); return <><p className="discovered-theatres-state">{updated ? `Updated ${new Date(updated).toLocaleString()}` : "Updated from the latest run"}</p>{selected.map((movie) => <article className="discovered-theatre-card" key={movie.id || movie.title}><button type="button" className="external-movie-select" onClick={() => setSelectedExternalMovieId((movie.id || movie.title) === selectedExternalMovieId ? null : (movie.id || movie.title) || null)}><span className="theatre-brand-icon">🎟️</span><div><h3>{movie.title || "Movie"}</h3><p>{movie.languages?.join(" • ") || "Language unavailable"} {movie.formats?.length ? `• ${movie.formats.join(", ")}` : ""}</p><div className="showtimes-list">{(movie.showtimes || []).slice(0, 12).map((show, index) => <span className="showtime-pill" key={`${movie.id}-${show.cinemaCode}-${show.startAt || index}`}><span className="showtime-time">{show.time || show.startAt || "Time unavailable"}</span><span className="showtime-type">{show.cinemaName || "Cinema"} · {show.format || "Format n/a"}{show.prices?.length ? ` · ₹${Math.min(...show.prices.map((p) => p.price ?? Number.MAX_SAFE_INTEGER))}` : ""}</span></span>)}</div></div></button><span className="discovered-badge">External</span></article>)}</>; })()}
               </section>
               <div className="cx-date-row">
                 <div className="cx-date-label">CITY</div>
