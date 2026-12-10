@@ -29,6 +29,7 @@ import { AiDemandDashboard } from "./pages/admin/ai-analytics/AiDemandDashboard"
 import { CitySelectorModal } from "./components/city/CitySelectorModal";
 import { AuthControls, useClerkAuthReady } from "./components/AuthControls";
 import { CinexLogo } from "./components/CinexLogo";
+import { getTheatreLogo } from "./utils/theatreLogos";
 import { citySearchResultToDisplay, resolveCityAvailabilityStatus, type CityDisplay } from "./config/cityCatalog";
 import { isClerkPublishableKeyValid } from "./utils/clerkConfig";
 import {
@@ -2385,7 +2386,7 @@ export default function App() {
               {groupedTheatreShows.map((group) => (
                 <div key={group.theatreId} className="theatre-card">
                   <div className="theatre-info">
-                    <span className="theatre-brand-icon" aria-hidden="true"><Film size={20} /></span>
+                    <span className="theatre-brand-icon"><img src={getTheatreLogo(group.theatreName)} alt={`${group.theatreName} logo`} /></span>
                     <h3>{group.theatreName}</h3>
                     <p>{group.city} • {group.screenName}</p>
                   </div>
