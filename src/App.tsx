@@ -34,6 +34,7 @@ import { citySearchResultToDisplay, resolveCityAvailabilityStatus, type CityDisp
 import { isClerkPublishableKeyValid } from "./utils/clerkConfig";
 import {
   fetchShowsForTmdbMovie,
+  fetchGoogleTheatres,
   fetchBookableMovies,
   fetchTmdbMovieDetails,
   fetchTmdbMovieCredits,
@@ -41,6 +42,7 @@ import {
   fetchCities,
   fetchMovieTrailer,
   type CineXShow,
+  type GoogleTheatre,
 } from "./services/cinemaApi";
 import {
   buildNowShowingDisplay,
@@ -196,8 +198,10 @@ export default function App() {
   // UI overlays & Modals
   const [currentMovie,   setCurrentMovie]   = useState<any>(null);
   const [shows,          setShows]          = useState<CineXShow[]>([]);
+  const [discoveredTheatres, setDiscoveredTheatres] = useState<GoogleTheatre[]>([]);
   const [showsLoading,   setShowsLoading]   = useState(false);
   const [showsError,     setShowsError]     = useState("");
+  const [discoveredTheatresLoading, setDiscoveredTheatresLoading] = useState(false);
   const [detailLoading,  setDetailLoading]  = useState(false);
   const [detailExtrasError, setDetailExtrasError] = useState("");
   const [movieCast,      setMovieCast]      = useState<TmdbCastMember[]>([]);
@@ -818,6 +822,12 @@ export default function App() {
     document.getElementById("theatres-scroll-target")?.scrollIntoView({ behavior: "smooth" });
     }, 0);
   };
+
+  useEffect(() => {
+    if (!isBookingMode || !currentCity) return;
+    setDiscoveredTheatresLoading(true);
+    fetchGoogleTheatres(currentCity).then(setDiscoveredTheatres).catch(() => setDiscoveredTheatres([])).finally(() => setDiscoveredTheatresLoading(false));
+  }, [isBookingMode, currentCity]);
 
   const bookMovieFromBanner = (movie: any) => {
     handleMovieClick(movie);
@@ -2323,6 +2333,10 @@ export default function App() {
                         </div>
                       </div>
                     </div>
+                    <section className="discovered-theatres" aria-label={`Theatres discovered in ${currentCity}`}>
+                      <div className="discovered-theatres-heading"><div><h2>Nearby theatres</h2><p>Real theatres found in {currentCity}</p></div><span>Google Places</span></div>
+                      {discoveredTheatresLoading ? <p className="discovered-theatres-state">Finding theatres…</p> : discoveredTheatres.length === 0 ? <p className="discovered-theatres-state">No nearby theatres found.</p> : <div className="discovered-theatre-grid">{discoveredTheatres.map((theatre) => <article className="discovered-theatre-card" key={theatre.placeId}><span className="theatre-brand-icon"><img src={getTheatreLogo(theatre.name)} alt="" /></span><div><h3>{theatre.name}</h3><p>{theatre.address || "Address unavailable"}</p>{theatre.rating ? <small>★ {theatre.rating.toFixed(1)}</small> : null}</div><span className="discovered-badge">Discovery only</span></article>)}</div>}
+                    </section>
               <div className="cx-date-row">
                 <div className="cx-date-label">CITY</div>
                 <div className="cx-date-pills">

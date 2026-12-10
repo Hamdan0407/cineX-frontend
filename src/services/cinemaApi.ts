@@ -21,6 +21,11 @@ export type CineXShow = {
   price: number;
   availableSeats: number;
 };
+export type GoogleTheatre = { placeId: string; name: string; address?: string; latitude?: number; longitude?: number; rating?: number; phoneNumber?: string; websiteUri?: string; googleMapsUri?: string; bookingEnabled: boolean };
+export async function fetchGoogleTheatres(city: string): Promise<GoogleTheatre[]> {
+  const res = await api.get<GoogleTheatre[]>(`/api/theatres?city=${encodeURIComponent(city)}`);
+  return res.data || [];
+}
 
 export type CitySearchResultDto = {
   id: string;
