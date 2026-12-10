@@ -206,6 +206,7 @@ export default function App() {
   const [showSeats,      setShowSeats]      = useState<CineXSeat[]>([]);
   const [seatsLoading,   setSeatsLoading]   = useState(false);
   const [isDetailOpen,   setIsDetailOpen]   = useState(false);
+  const [isBookingMode, setIsBookingMode] = useState(false);
   const [trailerModalOpen, setTrailerModalOpen] = useState(false);
   const [trailerModalTitle, setTrailerModalTitle] = useState("");
   const [trailerModalUrl, setTrailerModalUrl] = useState<string | null>(null);
@@ -690,6 +691,7 @@ export default function App() {
     setMovieCrew([]);
     setSimilarMovies([]);
     setIsDetailOpen(true);
+    setIsBookingMode(false);
 
     setDetailLoading(true);
     Promise.all([
@@ -736,6 +738,7 @@ export default function App() {
 
   const closeDetail = () => {
     setIsDetailOpen(false);
+    setIsBookingMode(false);
     setCurrentMovie(null);
     setDetailLoading(false);
     setDetailExtrasError("");
@@ -809,12 +812,16 @@ export default function App() {
   }, [cityBookableMeta]);
 
   const scrollToShowtimes = () => {
+    setIsBookingMode(true);
+    window.setTimeout(() => {
     document.getElementById("theatres-scroll-target")?.scrollIntoView({ behavior: "smooth" });
+    }, 0);
   };
 
   const bookMovieFromBanner = (movie: any) => {
     handleMovieClick(movie);
-    window.setTimeout(() => scrollToShowtimes(), 80);
+    setIsBookingMode(true);
+    window.setTimeout(() => document.getElementById("theatres-scroll-target")?.scrollIntoView({ behavior: "smooth" }), 80);
   };
 
   const openSeats = (show: CineXShow) => {
@@ -2302,7 +2309,7 @@ export default function App() {
                     })()}
                   </section>
 
-                  <div className="theatres-section" id="theatres-scroll-target">
+                  <div className={`theatres-section${isBookingMode ? "" : " detail-booking-hidden"}`} id="theatres-scroll-target" aria-hidden={!isBookingMode}>
               <div className="cx-date-row">
                 <div className="cx-date-label">CITY</div>
                 <div className="cx-date-pills">
@@ -2318,7 +2325,7 @@ export default function App() {
                       <span>{detailScreeningLang === "all" ? "All languages" : detailScreeningLang}</span>
                       <ChevronRight size={18} />
                     </button>
-                  </div>
+                </div>
                 </div>
               )}
 
