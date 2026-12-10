@@ -189,6 +189,7 @@ main{display:block;position:relative;z-index:0}
 .detail-rating-score{display:inline-flex;align-items:center;gap:.35rem;font-size:1rem;font-weight:800;color:var(--text)}
 .detail-rating-label{font-size:.78rem;font-weight:700;color:var(--text3);letter-spacing:.04em}
 .detail-rating-votes{font-size:.82rem;color:var(--text3);font-weight:600}
+.detail-inline-book-btn{margin-top:1.25rem;display:inline-flex;align-items:center;gap:.45rem}
 .detail-block{margin-bottom:2rem}
 .detail-block-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem}
 .detail-block-title{font-size:1.05rem;font-weight:800;color:var(--text);letter-spacing:.01em;margin-bottom:.85rem}

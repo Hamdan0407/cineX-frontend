@@ -2118,6 +2118,9 @@ export default function App() {
                         )}
                       </div>
                     )}
+                    <button type="button" className="btn-primary detail-inline-book-btn" onClick={scrollToShowtimes}>
+                      <Ticket size={16} /> Book Tickets
+                    </button>
                   </div>
                 </div>
 
