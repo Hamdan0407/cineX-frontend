@@ -266,9 +266,11 @@ main{display:block;position:relative;z-index:0}
 .showtime-pill.sold-out{opacity:.35;cursor:not-allowed;border-color:var(--border);color:var(--text3)}
 .showtime-time{display:block;font-weight:700}
 .showtime-type{display:block;font-size:.7rem;opacity:.85;margin-top:.1rem}
-.cx-show-bar{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center;z-index:160;gap:1rem}
-.cx-show-bar-info{font-size:.85rem;color:var(--text2)}
+.cx-show-bar{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:1rem 14rem 1rem 1.5rem;display:flex;justify-content:space-between;align-items:center;z-index:160;gap:1rem;min-height:76px;box-sizing:border-box}
+.cx-show-bar-info{font-size:.85rem;color:var(--text2);min-width:0;line-height:1.35}
 .cx-show-bar-info strong{display:block;color:var(--text);font-size:1rem;margin-top:.15rem}
+.cx-show-bar>.btn-primary{flex:0 0 auto;white-space:nowrap}
+.cx-ai-fab{bottom:5.75rem!important}
 
 /* ===== SEAT SELECTION ===== */
 .seat-selection-view{display:none;position:fixed;inset:0;z-index:170;background:var(--bg);flex-direction:column;overscroll-behavior:none}
@@ -576,12 +578,15 @@ main{display:block;position:relative;z-index:0}
   .cx-past-ticket-card{grid-template-columns:1fr;gap:.75rem}
   .cx-wishlist-page{padding:1.5rem .75rem 4rem}
   .cx-wishlist-hero{padding:1.25rem;border-radius:16px}
-  .cx-show-bar{bottom:56px;padding:.85rem 1rem}
+  .cx-show-bar{bottom:56px;padding:.75rem 1rem;min-height:82px}
+  .cx-show-bar-info{font-size:.78rem;max-width:calc(100% - 132px)}
+  .cx-show-bar-info strong{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cx-show-bar>.btn-primary{min-width:118px}
   .cx-location span{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   html,body{overflow-x:hidden}
   .cx-filters{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:.25rem;-webkit-overflow-scrolling:touch}
   .cx-filters::-webkit-scrollbar{display:none}
-  .cx-ai-fab{bottom:4.75rem!important;right:.85rem!important}
+  .cx-ai-fab{bottom:8.25rem!important;right:.85rem!important}
   .cx-ai-drawer{bottom:4.5rem!important;left:.75rem!important;right:.75rem!important;width:auto!important;height:65vh!important;max-height:460px!important}
   .cx-filter-btn{white-space:nowrap;flex-shrink:0}
   .cx-movie-row .cx-movie-card{flex:0 0 148px;width:148px;min-width:148px}
