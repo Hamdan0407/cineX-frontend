@@ -1173,6 +1173,16 @@ export default function App() {
   };
 
   const totalPrice = selectedSeats.reduce((acc, s) => acc + s.price, 0);
+  const [holdClock, setHoldClock] = useState(Date.now());
+  useEffect(() => {
+    if (!isPaymentOpen || paymentSuccess) return;
+    const interval = window.setInterval(() => setHoldClock(Date.now()), 1000);
+    return () => window.clearInterval(interval);
+  }, [isPaymentOpen, paymentSuccess]);
+  const holdExpiresAt = selectedSeats.length > 0 && selectedSeats.every(seat => typeof seat.seatId === "number" && recentlyLockedAtRef.current.has(seat.seatId))
+    ? Math.min(...selectedSeats.map(seat => (recentlyLockedAtRef.current.get(seat.seatId!) || 0) + 10 * 60_000))
+    : null;
+  const holdRemaining = holdExpiresAt == null ? null : Math.max(0, Math.ceil((holdExpiresAt - holdClock) / 1000));
   const selectedSeatIds = useMemo(
     () => new Set(selectedSeats.map((s) => s.seatId).filter((id): id is number => typeof id === "number")),
     [selectedSeats]
@@ -1203,6 +1213,7 @@ export default function App() {
       }
       setPaymentError("");
       setPaymentSuccess(false);
+      setHoldClock(Date.now());
       setIsSeatOpen(false);
       setIsPaymentOpen(true);
     } catch {
@@ -2581,10 +2592,8 @@ export default function App() {
             </div>
           ) : (
             <>
-              <CinexLogo height={30} className="cx-checkout-logo" style={{ marginBottom: "0.75rem" }} onClick={() => { setIsPaymentOpen(false); closeSeats(); closeDetail(); setIsHistoryOpen(false); navigate("/"); }} />
-              <button className="cx-checkout-back" onClick={() => setIsPaymentOpen(false)}>
-                <ArrowLeft size={16} /> Back to Seat Selection
-              </button>
+              <div className="cx-review-heading"><button className="cx-checkout-back" onClick={() => setIsPaymentOpen(false)}><ArrowLeft size={18} /> Seats</button><h2>Review your booking</h2><span>CineX</span></div>
+              <div className={`cx-hold-banner${holdRemaining === 0 ? " expired" : ""}`} role="status" aria-live="polite"><Lock size={16} /> {holdRemaining == null ? "Checking your seat hold before payment" : holdRemaining === 0 ? "Seat hold expired. Return to seat selection." : <>Your seats are held for <strong>{Math.floor(holdRemaining / 60)}:{String(holdRemaining % 60).padStart(2, "0")}</strong> minutes</>}</div>
 
               <div className="cx-checkout-grid">
                 <div className="cx-checkout-card">
@@ -2607,6 +2616,8 @@ export default function App() {
                       </div>
                     </div>
                   </div>
+                  <div className="cx-review-show"><strong>{selectedShow?.showDate}</strong><span>{formatShowTime(selectedShow?.showTime || "")} · {selectedShow?.screenName}</span></div>
+                  <div className="cx-review-ticket"><strong>{selectedSeats.length} {selectedSeats.length === 1 ? "ticket" : "tickets"}</strong><strong>₹{totalPrice}</strong></div>
                   <div className="cx-seat-tags">
                     {selectedSeats.map(s => <span key={s.id} className="cx-seat-tag">{s.id}</span>)}
                   </div>
@@ -2653,7 +2664,7 @@ export default function App() {
                 <div className="cx-error-banner" style={{ marginBottom: "1rem" }}>{paymentError}</div>
               )}
 
-              <button className="cx-pay-btn" disabled={processing || (paymentMethod === "WALLET" && walletBalance != null && walletBalance < totalPrice)} onClick={processPayment}>
+              <button className="cx-pay-btn" disabled={processing || holdRemaining === 0 || (paymentMethod === "WALLET" && walletBalance != null && walletBalance < totalPrice)} onClick={processPayment}>
                 <Lock size={16} /> {processing ? "Processing..." : paymentMethod === "WALLET" ? `Pay ₹${totalPrice} with Wallet` : "Complete Payment"}
               </button>
               <p className="cx-secure-note"><Shield size={12} style={{ display: "inline", marginRight: 4 }} />Secure SSL Checkout</p>
