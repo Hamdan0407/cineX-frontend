@@ -588,8 +588,19 @@ export default function App() {
     const inventoryOnlyMovies = Object.values(cityBookableMeta)
       .filter((movie) => !visibleIds.has(Number(movie.tmdbId)))
       .map((movie) => mapBookableToDisplay(movie, tmdbMoviesById.get(Number(movie.tmdbId))));
-    return [...visible, ...inventoryOnlyMovies];
-  }, [moviesNowPlaying, cityBookableTmdbIds, cityBookableMeta]);
+    const seenTitles = new Set([...visible, ...inventoryOnlyMovies].map((movie) => String(movie.title || "").trim().toLowerCase()));
+    const externalMovies = externalBookmyshowMovies
+      .filter((movie) => movie.title && !seenTitles.has(movie.title.trim().toLowerCase()))
+      .map((movie, index) => ({
+        id: -(1000000 + index), tmdbId: -(1000000 + index), title: movie.title,
+        poster_path: movie.posterUrl || null, backdrop_path: movie.posterUrl || null,
+        original_language: (movie.languages?.[0] || "en").slice(0, 2).toLowerCase(),
+        spoken_languages: (movie.languages || []).map((name) => ({ english_name: name, iso_639_1: name.slice(0, 2).toLowerCase() })),
+        genre_label: "Cinema", formats: movie.formats || [], vote_average: 0, vote_count: 0,
+        externalOnly: true,
+      }));
+    return [...visible, ...inventoryOnlyMovies, ...externalMovies];
+  }, [moviesNowPlaying, cityBookableTmdbIds, cityBookableMeta, externalBookmyshowMovies]);
 
   const nowShowingMovies = useMemo(
     () => filterMoviesByLanguage(allNowShowingMovies, homeScreeningLang),
@@ -639,6 +650,13 @@ export default function App() {
     const tmdbId = Number(currentMovie.tmdbId ?? currentMovie.id);
     if (!tmdbId) return;
 
+    if (currentMovie.externalOnly) {
+      setShows([]);
+      setShowsError("");
+      setShowsLoading(false);
+      return;
+    }
+
     if (!currentCity) {
       setShows([]);
       setShowsError("Choose your city to see showtimes.");
@@ -677,7 +695,7 @@ export default function App() {
           setShowsLoading(false);
         }
       });
-  }, [isDetailOpen, currentMovie?.tmdbId, currentMovie?.id, currentCity]);
+  }, [isDetailOpen, currentMovie?.tmdbId, currentMovie?.id, currentMovie?.externalOnly, currentCity]);
 
   const handleMovieClick = (movie: any) => {
     if (!movie) return;
@@ -704,6 +722,12 @@ export default function App() {
     setSimilarMovies([]);
     setIsDetailOpen(true);
     setIsBookingMode(false);
+
+    if (movie.externalOnly) {
+      setDetailLoading(false);
+      setIsBookingMode(true);
+      return;
+    }
 
     setDetailLoading(true);
     Promise.all([
@@ -831,10 +855,10 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (!isBookingMode || !currentCity) return;
+    if (!currentCity) return;
     setExternalBookmyshowLoading(true);
     fetchExternalBookmyshowMovies(currentCity, 1).then(setExternalBookmyshowMovies).catch(() => setExternalBookmyshowMovies([])).finally(() => setExternalBookmyshowLoading(false));
-  }, [isBookingMode, currentCity]);
+  }, [currentCity]);
 
   const bookMovieFromBanner = (movie: any) => {
     handleMovieClick(movie);
