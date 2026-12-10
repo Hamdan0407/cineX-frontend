@@ -2075,7 +2075,7 @@ export default function App() {
       </AnimatePresence>
 
       {/* ── Movie Detail Full-Screen View ── */}
-      <div className={`movie-detail-view ${isDetailOpen ? "active" : ""}`} ref={detailRef}>
+      <div className={`movie-detail-view ${isDetailOpen ? "active" : ""}${isBookingMode ? " booking-mode" : ""}`} ref={detailRef}>
         {currentMovie && (
           <>
             <div className="detail-hero-banner">
@@ -2310,6 +2310,15 @@ export default function App() {
                   </section>
 
                   <div className={`theatres-section${isBookingMode ? "" : " detail-booking-hidden"}`} id="theatres-scroll-target" aria-hidden={!isBookingMode}>
+                    <div className="detail-booking-header">
+                      <button type="button" className="detail-booking-back" onClick={() => setIsBookingMode(false)}>
+                        <ArrowLeft size={18} /> Back to movie details
+                      </button>
+                      <div>
+                        <h1>{currentMovie?.title}</h1>
+                        <p>Choose your theatre, date and showtime in {currentCity}</p>
+                      </div>
+                    </div>
               <div className="cx-date-row">
                 <div className="cx-date-label">CITY</div>
                 <div className="cx-date-pills">
