@@ -812,6 +812,11 @@ export default function App() {
     document.getElementById("theatres-scroll-target")?.scrollIntoView({ behavior: "smooth" });
   };
 
+  const bookMovieFromBanner = (movie: any) => {
+    handleMovieClick(movie);
+    window.setTimeout(() => scrollToShowtimes(), 80);
+  };
+
   const openSeats = (show: CineXShow) => {
     if (!show?.id) {
       toast.error("Please select a valid showtime first.");
@@ -1771,7 +1776,7 @@ export default function App() {
                           <h1 className="cx-hero-title">{movie.title}</h1>
                           <p className="cx-hero-desc">{movie.overview || "Experience premium cinema with IMAX and Dolby Atmos."}</p>
                           <div className="cx-hero-actions">
-                            <button className="btn-primary" onClick={() => handleMovieClick(movie)}>
+                            <button className="btn-primary" onClick={() => bookMovieFromBanner(movie)}>
                               <Ticket size={16} /> Book Tickets
                             </button>
                             <button className="btn-outline" onClick={() => openTrailer(movie)}>
