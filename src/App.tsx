@@ -1563,6 +1563,17 @@ export default function App() {
     }));
   }, [externalMovie, selectedDetailDate]);
 
+  const externalTheatreGroups = useMemo(() => externalShowtimesByCinema.map((cinema) => {
+    const languages = new Map<string, NonNullable<ExternalBookmyshowMovie["showtimes"]>>();
+    cinema.shows.forEach((show) => {
+      const language = show.language || "General";
+      const list = languages.get(language) || [];
+      list.push(show);
+      languages.set(language, list);
+    });
+    return { ...cinema, languageGroups: Array.from(languages.entries()).map(([language, shows]) => ({ language, shows })) };
+  }), [externalShowtimesByCinema]);
+
   const groupedTheatreShows = useMemo(() => {
     const groups = new Map<string, {
       theatreId: number;
@@ -2372,13 +2383,6 @@ export default function App() {
                       <div className="discovered-theatres-heading"><div><h2>Nearby theatres</h2><p>Real theatres found in {currentCity}</p></div><span>Google Places</span></div>
                       {discoveredTheatresLoading ? <p className="discovered-theatres-state">Finding theatres…</p> : discoveredTheatres.length === 0 ? <p className="discovered-theatres-state">Google Places has no theatre results for {currentCity}. This does not indicate movie showtimes.</p> : <div className="discovered-theatre-grid">{discoveredTheatres.map((theatre) => <article className="discovered-theatre-card" key={theatre.placeId}><span className="theatre-brand-icon"><img src={getTheatreLogo(theatre.name)} alt="" /></span><div><h3>{theatre.name}</h3><p>{theatre.address || "Address unavailable"}</p>{theatre.rating ? <small>★ {theatre.rating.toFixed(1)}</small> : null}</div><span className="discovered-badge">Discovery only</span></article>)}</div>}
               </section>
-              {externalBookmyshowLoading && <p className="discovered-theatres-state">Loading live cinema showtimes…</p>}
-              {externalMovie && externalShowtimesByCinema.length > 0 && (
-                <section className="discovered-theatres" aria-label="Live cinema showtimes">
-                  <div className="discovered-theatres-heading"><div><h2>Live showtimes</h2><p>{externalMovie.languages?.join(" • ")} · Updated {externalMovie.scrapedAt ? new Date(externalMovie.scrapedAt).toLocaleString() : "recently"}</p></div><span>BookMyShow data</span></div>
-                  {externalShowtimesByCinema.map((cinema) => <article className="discovered-theatre-card" key={cinema.name}><span className="theatre-brand-icon"><img src={getTheatreLogo(cinema.name)} alt="" /></span><div><h3>{cinema.name}</h3><p>{currentCity} · External listing</p><div className="showtimes-list">{cinema.shows.map((show, index) => <span className="showtime-pill" key={`${cinema.name}-${show.startAt || index}`}><span className="showtime-time">{show.time || "Time unavailable"}</span><span className="showtime-type">{show.date || selectedDetailDate || "Date unavailable"} · {show.format || "Format unavailable"}{show.prices?.length ? ` · ₹${Math.min(...show.prices.map((p) => p.price ?? Number.MAX_SAFE_INTEGER))}` : ""}</span></span>)}</div></div><span className="discovered-badge">External · View only</span></article>)}
-                </section>
-              )}
               <div className="cx-date-row">
                 <div className="cx-date-label">CITY</div>
                 <div className="cx-date-pills">
@@ -2474,6 +2478,30 @@ export default function App() {
                       </div>
                     </div>
                   ))}
+                </div>
+              ))}
+              {externalBookmyshowLoading && <p className="discovered-theatres-state">Loading additional cinema showtimes…</p>}
+              {!externalBookmyshowLoading && externalTheatreGroups.map((group) => (
+                <div key={`external-${group.name}`} className="theatre-card external-theatre-card">
+                  <div className="theatre-info">
+                    <span className="theatre-brand-icon"><img src={getTheatreLogo(group.name)} alt={`${group.name} logo`} /></span>
+                    <h3>{group.name}</h3>
+                    <p>{currentCity} • External listing</p>
+                  </div>
+                  {group.languageGroups.map((langGroup) => (
+                    <div key={langGroup.language} className="theatre-language-group">
+                      <div className="theatre-language-label">{langGroup.language}</div>
+                      <div className="showtimes-list">
+                        {langGroup.shows.map((show, index) => (
+                          <span key={`${group.name}-${show.startAt || index}`} className="showtime-pill">
+                            <span className="showtime-time">{show.time || "Time unavailable"}</span>
+                            <span className="showtime-type">{show.date || selectedDetailDate || "Date unavailable"} · {show.format || "Format unavailable"}{show.prices?.length ? ` · ₹${Math.min(...show.prices.map((p) => p.price ?? Number.MAX_SAFE_INTEGER))}` : ""}</span>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                  <span className="discovered-badge">External · View only</span>
                 </div>
               ))}
                   </div>
