@@ -602,9 +602,12 @@ export default function App() {
         return {
           id: -(1000000 + index), tmdbId: -(1000000 + index), title: movie.title,
           poster_path: movie.posterUrl || null, backdrop_path: movie.posterUrl || null,
+          overview: movie.description || "",
           original_language: (movie.languages?.[0] || "en").slice(0, 2).toLowerCase(),
           spoken_languages: (movie.languages || []).map((name) => ({ english_name: name, iso_639_1: name.slice(0, 2).toLowerCase() })),
           genre_label: "Cinema", formats: movie.formats || [], vote_average: 0, vote_count: 0,
+          externalCast: (movie.cast || []).filter((member) => member.name).map((member, castIndex) => ({ id: -(castIndex + 1), name: member.name, character: member.character, profilePath: member.imageUrl || null })),
+          externalDirectors: movie.directors || [],
           externalOnly: true,
         };
       });
@@ -733,6 +736,8 @@ export default function App() {
     setIsBookingMode(false);
 
     if (movie.externalOnly) {
+      setMovieCast(movie.externalCast || []);
+      setMovieCrew((movie.externalDirectors || []).map((name: string, index: number) => ({ id: -(index + 1), name, job: "Director", profilePath: null })));
       setDetailLoading(false);
       return;
     }

@@ -35,7 +35,9 @@ export async function fetchMovieGluShowtimes(title: string, date: string): Promi
 export type ExternalBookmyshowMovie = {
   id?: string; title?: string; city?: string; languages?: string[]; formats?: string[]; scrapedAt?: string; url?: string;
   priceFrom?: number; priceTo?: number; currency?: string; availability?: string;
-  posterUrl?: string; showtimes?: Array<{ date?: string; time?: string; startAt?: string; cinemaName?: string; cinemaCode?: string; language?: string; format?: string; status?: string; prices?: Array<{ seatType?: string; price?: number; availability?: string }> }>;
+  posterUrl?: string; description?: string; directors?: string[];
+  cast?: Array<{ name?: string; imageUrl?: string; character?: string }>;
+  showtimes?: Array<{ date?: string; time?: string; startAt?: string; cinemaName?: string; cinemaCode?: string; language?: string; format?: string; status?: string; prices?: Array<{ seatType?: string; price?: number; availability?: string }> }>;
 };
 export async function fetchExternalBookmyshowMovies(city: string, showtimeDays = 1): Promise<ExternalBookmyshowMovie[]> {
   const res = await api.get<ExternalBookmyshowMovie[]>(`/api/external/bookmyshow/movies?city=${encodeURIComponent(city)}&showtimeDays=${showtimeDays}&maxItems=20`, { skipAuth: true });
