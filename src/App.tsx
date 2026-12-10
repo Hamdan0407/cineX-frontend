@@ -135,6 +135,7 @@ export default function App() {
   
   const [homeScreeningLang, setHomeScreeningLang] = useState("all");
   const [detailScreeningLang, setDetailScreeningLang] = useState("all");
+  const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
 
   useEffect(() => {
     if (debouncedSearchQuery.trim().length < 2) {
@@ -2305,22 +2306,11 @@ export default function App() {
               {detailLanguages.length > 0 && (
                 <div className="cx-date-row">
                   <div className="cx-date-label">SCREENING LANGUAGE</div>
-                  <div className="cx-date-pills">
-                    <button
-                      className={`cx-date-pill ${detailScreeningLang === "all" ? "active" : ""}`}
-                      onClick={() => setDetailScreeningLang("all")}
-                    >
-                      All
+                  <div className="cx-language-trigger-row">
+                    <button className="cx-language-trigger" onClick={() => setLanguagePickerOpen(true)} aria-haspopup="dialog" aria-expanded={languagePickerOpen}>
+                      <span>{detailScreeningLang === "all" ? "All languages" : detailScreeningLang}</span>
+                      <ChevronRight size={18} />
                     </button>
-                    {detailLanguages.map((lang) => (
-                      <button
-                        key={lang}
-                        className={`cx-date-pill ${detailScreeningLang === lang ? "active" : ""}`}
-                        onClick={() => setDetailScreeningLang(lang)}
-                      >
-                        {lang}
-                      </button>
-                    ))}
                   </div>
                 </div>
               )}
@@ -2440,6 +2430,28 @@ export default function App() {
           </>
         )}
       </div>
+
+      {languagePickerOpen && (
+        <div className="cx-language-overlay" role="presentation" onClick={() => setLanguagePickerOpen(false)}>
+          <div className="cx-language-modal" role="dialog" aria-modal="true" aria-labelledby="language-picker-title" onClick={(event) => event.stopPropagation()}>
+            <div className="cx-language-modal-head">
+              <div><h2 id="language-picker-title">{currentMovie?.title}</h2><p>Choose preferred language</p></div>
+              <button className="cx-language-close" onClick={() => setLanguagePickerOpen(false)} aria-label="Close language picker"><X size={20} /></button>
+            </div>
+            <div className="cx-language-options">
+              {["all", ...detailLanguages].map((lang) => {
+                const selected = detailScreeningLang === lang;
+                return <button key={lang} className={`cx-language-option${selected ? " selected" : ""}`} onClick={() => setDetailScreeningLang(lang)} aria-pressed={selected}>
+                  <span className="cx-language-radio" aria-hidden="true">{selected ? <span /> : null}</span>
+                  <strong>{lang === "all" ? "All languages" : lang}</strong>
+                  {lang === "all" && <small>Show every available language</small>}
+                </button>;
+              })}
+            </div>
+            <button className="cx-language-proceed" onClick={() => setLanguagePickerOpen(false)}>Apply language</button>
+          </div>
+        </div>
+      )}
 
       {/* ── Seat Selection Modal (with Aisles) ── */}
       <div className={`seat-selection-view ${isSeatOpen ? "active" : ""}`}>
