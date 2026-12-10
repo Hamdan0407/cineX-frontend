@@ -161,12 +161,12 @@ export async function fetchMovieTrailer(tmdbId: number): Promise<TrailerMediaDto
   return res.data || { available: false, tmdbId };
 }
 
-export async function searchMoviesBackend(query: string): Promise<any[]> {
+export async function searchMoviesBackend(query: string, signal?: AbortSignal): Promise<any[]> {
   const trimmed = query.trim();
   if (trimmed.length < 2) return [];
   const res = await api.get<any[]>(
     `/api/search/movies?q=${encodeURIComponent(trimmed)}&size=20`,
-    { skipAuth: true }
+    { skipAuth: true, signal }
   );
   return res.data || [];
 }

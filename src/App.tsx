@@ -149,9 +149,10 @@ export default function App() {
     }
     
     let cancelled = false;
+    const controller = new AbortController();
     setIsSearching(true);
     setSearchError("");
-    searchMoviesBackend(debouncedSearchQuery)
+    searchMoviesBackend(debouncedSearchQuery, controller.signal)
       .then(res => {
         if (cancelled) return;
         const mapped = res.map(m => ({
@@ -169,8 +170,8 @@ export default function App() {
         }));
         setSearchResults(mapped);
       })
-      .catch(() => {
-        if (!cancelled) {
+      .catch((error) => {
+        if (!cancelled && error?.name !== "CanceledError" && error?.code !== "ERR_CANCELED") {
           setSearchError("Unable to search movies right now.");
           setSearchResults([]);
         }
@@ -179,7 +180,7 @@ export default function App() {
         if (!cancelled) setIsSearching(false);
       });
       
-    return () => { cancelled = true; };
+    return () => { cancelled = true; controller.abort(); };
   }, [debouncedSearchQuery]);
 
   // City state
