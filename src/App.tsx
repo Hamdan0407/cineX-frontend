@@ -276,7 +276,17 @@ export default function App() {
   currentMovieRef.current = currentMovie;
 
   const fetchCityCinemaData = useCallback((city: string, language?: string) => {
-    setCityCatalogLoading(true);
+    const cacheKey = `cinex_city_inventory:${city.toLowerCase()}:${language || "all"}`;
+    let hasCachedInventory = false;
+    try {
+      const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+      if (cached && Date.now() - Number(cached.timestamp) < 10 * 60 * 1000) {
+        setCityBookableTmdbIds(new Set((cached.tmdbIds || []).map((id: number) => Number(id))));
+        setCityBookableMeta(cached.meta || {});
+        hasCachedInventory = true;
+      }
+    } catch { /* ignore malformed browser cache */ }
+    setCityCatalogLoading(!hasCachedInventory);
     setCityCatalogError("");
     const lang = language && language !== "all" ? language : undefined;
     const langQuery = lang ? `&language=${encodeURIComponent(lang)}` : "";
@@ -301,6 +311,9 @@ export default function App() {
           });
         }
         setCityBookableMeta(meta);
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), tmdbIds, meta }));
+        } catch { /* ignore storage quota/private mode errors */ }
 
         if (availabilityResult.status === "rejected" && bookableResult.status === "rejected") {
           setCityCatalogError(`Unable to load shows for ${city}. Please try again.`);
