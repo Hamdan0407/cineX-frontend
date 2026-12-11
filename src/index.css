@@ -630,8 +630,14 @@ body.modal-open .cx-ai-fab{display:none!important}
 .district-secondary-nav a:hover{color:var(--text)}
 .district-secondary-nav a.active{color:var(--coral);border-bottom-color:var(--coral)}
 .district-secondary-nav::-webkit-scrollbar{display:none}
-.district-movie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1.25rem;overflow:visible;padding-bottom:0}
-.district-movie-grid .cx-movie-card{min-width:0;width:100%}
+.district-movie-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.5rem 1.1rem;overflow:visible;padding-bottom:0}
+.district-movie-grid .cx-movie-card{min-width:0;width:100%;height:100%}
+.district-movie-grid .cx-poster-wrap{width:100%;aspect-ratio:2/3;margin-bottom:.7rem}
+.district-movie-grid .cx-bms-title{font-size:1rem}
+@media(max-width:1180px){.district-movie-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:960px){.district-movie-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25rem .9rem}}
+@media(max-width:680px){.district-movie-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem .7rem}.district-movie-grid .cx-bms-title{font-size:.88rem}.district-movie-grid .cx-bms-genres{font-size:.72rem}}
+@media(max-width:460px){.district-movie-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem .8rem}}
 @media(max-width:1100px){.district-style-header .cx-header-inner{padding:.75rem 1.25rem;gap:1rem}.district-style-header .cx-user-menu{gap:.55rem}.district-style-header .cx-user-menu .cx-hide-mobile{display:none}.district-secondary-nav{padding:0 1.5rem}}
 @media(max-width:900px){.district-style-header .cx-header-inner{min-height:72px}.district-style-header .cx-logo{width:118px}.district-style-header .district-location{border-left:0;padding:0 .25rem;min-height:52px}.district-location-copy small{display:none}.district-location-copy strong{font-size:.9rem}.district-style-header .district-searchbar{display:none}.district-secondary-nav{height:58px;gap:1.5rem;padding:0 1rem}.district-secondary-nav a{font-size:.92rem}.district-style-header .cx-mobile-search{background:var(--bg);border-top:1px solid var(--border)}.district-style-header .cx-mobile-search .cx-search{background:var(--surface);border-color:var(--border-strong);color:var(--coral)}.district-style-header .cx-mobile-search input{color:var(--text)}.district-style-header .cx-mobile-search input::placeholder{color:var(--text2)}}
 @media(max-width:640px){.district-style-header .cx-header-inner{padding:.65rem .85rem}.district-style-header .cx-logo{width:98px}.district-style-header .district-location{max-width:120px}.district-style-header .district-location svg:first-child{width:18px}.district-style-header .cx-user-menu .cx-auth-controls-compact{display:block}.district-secondary-nav{height:54px;gap:1.25rem}}
