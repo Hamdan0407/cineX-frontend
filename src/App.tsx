@@ -668,9 +668,12 @@ export default function App() {
         if (reqId !== showtimeReqIdRef.current) return;
         setShows(showData);
         const availableLanguages = [...new Set(showData.map((show) => show.screeningLanguage).filter(Boolean) as string[])];
-        setDetailLanguages(availableLanguages);
         const originalLanguage = currentMovie?.original_language ? getLangLabel(currentMovie.original_language) : "";
         const preferredLanguage = availableLanguages.find((language) => language.toLowerCase() === originalLanguage.toLowerCase()) || availableLanguages[0] || "all";
+        const orderedLanguages = preferredLanguage === "all"
+          ? availableLanguages
+          : [preferredLanguage, ...availableLanguages.filter((language) => language !== preferredLanguage)];
+        setDetailLanguages(orderedLanguages);
         setDetailScreeningLang(preferredLanguage);
         if (showData.length === 0) {
           setShowsError(`No CineX showtimes available in ${currentCity}.`);
