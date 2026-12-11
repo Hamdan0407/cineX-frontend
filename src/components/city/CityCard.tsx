@@ -18,7 +18,12 @@ export function CityCard({ display, selected = false, onSelect }: CityCardProps)
     <button
       type="button"
       className={`cx-city-card${selected ? " active" : ""}`}
-      onClick={() => onSelect(display.city)}
+      onClick={(event) => {
+        // Keep the selection event inside the card. This prevents the modal backdrop
+        // from treating a card click as an outside click before the city is applied.
+        event.stopPropagation();
+        onSelect(display.city);
+      }}
       aria-pressed={selected}
       aria-label={
         `Select ${display.city}, ${display.state}. Landmark: ${landmarkLabel}.` +
