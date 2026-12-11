@@ -5,7 +5,6 @@ import type { CityDisplay } from "../../config/cityCatalog";
 import {
   citySearchResultToDisplay,
   resolveCityAvailabilityStatus,
-  selectBookableCities,
 } from "../../config/cityCatalog";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { searchCities } from "../../services/cinemaApi";
@@ -45,11 +44,10 @@ export function CitySelectorModal({
   const debouncedQuery = useDebouncedValue(searchQuery.trim(), SEARCH_DEBOUNCE_MS);
   const isSearching = debouncedQuery.length > 0;
 
-  // Browse view lists only the cities CineX screens in, so the bookable ones are not buried under
-  // a wall of "No theatres yet" cards. Search stays unfiltered on purpose: a user in a town we do
-  // not cover yet must still be able to find it, pick it, and be told where it stands.
+  // The backend catalog contains the full supported Indian city list. Keep every city visible in
+  // the browse view; availability is an honest per-city status on each card rather than a hidden
+  // five-city allowlist. Search remains available for aliases and smaller towns.
   const cityDisplays = useMemo(() => cities, [cities]);
-  const bookableCities = useMemo(() => selectBookableCities(cityDisplays), [cityDisplays]);
   const hasUnlistedResult = searchResults.some((city) => city.cinexAvailable === false);
   const selectedCityUnlisted =
     resolveCityAvailabilityStatus(cityDisplays, currentCity) === "no-theatres";
@@ -112,8 +110,8 @@ export function CitySelectorModal({
   const showSearchEmpty = isSearching && !searchLoading && !searchError && searchResults.length === 0;
   const showListLoading = !isSearching && listLoading;
   const showListError = !isSearching && !listLoading && Boolean(listError);
-  const showListEmpty = !isSearching && !listLoading && !listError && bookableCities.length === 0;
-  const cards = isSearching ? searchResults : bookableCities;
+  const showListEmpty = !isSearching && !listLoading && !listError && cityDisplays.length === 0;
+  const cards = isSearching ? searchResults : cityDisplays;
   const showCards = !showSearchLoading && !showListLoading && cards.length > 0;
 
   return (
@@ -161,7 +159,7 @@ export function CitySelectorModal({
         </label>
 
         <h3 className="city-modal-section-title">
-          {isSearching ? "Search Results" : "Available Cities"}
+          {isSearching ? "Search Results" : "All Indian Cities"}
         </h3>
 
         {showSearchLoading && <p className="city-modal-status">Searching cities...</p>}
@@ -185,8 +183,8 @@ export function CitySelectorModal({
         )}
         {showCards && !isSearching && (
           <p className="city-modal-hint">
-            These are the cities CineX screens in today. Somewhere else? Search above — we will tell
-            you straight away if CineX is not there yet.
+            Choose from the full Indian city catalog. Cities marked "No theatres yet" are selectable
+            for future coverage, but currently have no CineX showtimes to book.
           </p>
         )}
         {showCards && isSearching && hasUnlistedResult && (
