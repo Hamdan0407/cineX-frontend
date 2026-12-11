@@ -1731,9 +1731,6 @@ export default function App() {
             <ChevronDown size={17} />
           </button>
           <div className="cx-search cx-search-desktop district-searchbar">
-            <button type="button" className="district-search-category" aria-label="Search category">
-              All <ChevronDown size={16} />
-            </button>
             <Search size={22} />
             <input
               type="search"
@@ -1767,10 +1764,7 @@ export default function App() {
           </div>
         </div>
         <nav className="district-secondary-nav" aria-label="Primary navigation">
-          <Link to="/" className={location.pathname === "/" ? "active" : ""}><Home size={19} />For you</Link>
-          <Link to="/dining" className={location.pathname === "/dining" ? "active" : ""}>Dining</Link>
           <Link to="/movies" className={location.pathname === "/movies" ? "active" : ""}>Movies</Link>
-          <Link to="/events" className={location.pathname === "/events" ? "active" : ""}>Events</Link>
         </nav>
         {(mobileSearchOpen || searchQuery) && (
           <div className="cx-mobile-search">
