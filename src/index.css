@@ -637,7 +637,7 @@ body.modal-open .cx-ai-fab{display:none!important}
 .district-style-header .district-searchbar>svg{margin-left:.15rem;flex-shrink:0}
 .district-style-header .district-searchbar input{color:var(--text);font-size:1rem;padding:0 .8rem}
 .district-style-header .district-searchbar input::placeholder{color:var(--text2)}
-.district-style-header .cx-header-actions{gap:0;margin-left:0}
+.district-style-header .cx-header-actions{gap:0;margin-left:auto}
 .district-style-header .cx-user-menu{color:var(--text2);gap:.8rem}
 .district-style-header .cx-user-menu-profile-only{cursor:pointer}
 .district-style-header .cx-profile-avatar-button{width:40px;height:40px;padding:0;border-radius:50%;overflow:hidden;border:2px solid var(--border-strong);background:var(--surface2);color:var(--text);display:grid;place-items:center;font-weight:800;cursor:pointer}
