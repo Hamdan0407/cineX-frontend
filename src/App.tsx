@@ -1705,7 +1705,7 @@ export default function App() {
             <MapPin size={22} />
             <span className="district-location-copy">
               <strong>{currentCity || "Select city"}</strong>
-              <small>Vellore</small>
+              <small>{currentCity ? "CineX theatres" : "Choose a city"}</small>
             </span>
             <ChevronDown size={17} />
           </button>
