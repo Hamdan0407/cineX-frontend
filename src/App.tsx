@@ -2116,25 +2116,16 @@ export default function App() {
             backgroundColor: "#141419",
             color: "#ffffff",
             border: "1px solid rgba(229, 9, 20, 0.55)",
-            borderRadius: "0.75rem",
-            padding: "0.65rem 1rem",
-            fontSize: "0.85rem",
-            fontWeight: 600,
-            letterSpacing: "0.01em",
+            borderRadius: "50%",
+            width: "62px",
+            height: "62px",
+            padding: "0",
+            justifyContent: "center",
             cursor: "pointer",
             boxShadow: "0 12px 28px rgba(0, 0, 0, 0.6)",
           }}
         >
-          <span
-            style={{
-              width: "8px",
-              height: "8px",
-              borderRadius: "9999px",
-              backgroundColor: "#E50914",
-              display: "inline-block",
-            }}
-          />
-          CineX AI
+          <img className="cx-ai-fab-logo" src="/cinex-logo.png" alt="CineX AI" />
         </button>
       )}
       <CineXAssistantDrawer
