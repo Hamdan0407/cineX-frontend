@@ -667,7 +667,11 @@ export default function App() {
       .then((showData) => {
         if (reqId !== showtimeReqIdRef.current) return;
         setShows(showData);
-        setDetailLanguages([...new Set(showData.map((show) => show.screeningLanguage).filter(Boolean) as string[])]);
+        const availableLanguages = [...new Set(showData.map((show) => show.screeningLanguage).filter(Boolean) as string[])];
+        setDetailLanguages(availableLanguages);
+        const originalLanguage = currentMovie?.original_language ? getLangLabel(currentMovie.original_language) : "";
+        const preferredLanguage = availableLanguages.find((language) => language.toLowerCase() === originalLanguage.toLowerCase()) || availableLanguages[0] || "all";
+        setDetailScreeningLang(preferredLanguage);
         if (showData.length === 0) {
           setShowsError(`No CineX showtimes available in ${currentCity}.`);
           setSelectedDetailDate("");
@@ -2569,12 +2573,11 @@ export default function App() {
               <button className="cx-language-close" onClick={() => setLanguagePickerOpen(false)} aria-label="Close language picker"><X size={20} /></button>
             </div>
             <div className="cx-language-options">
-              {["all", ...detailLanguages].map((lang) => {
+              {detailLanguages.map((lang) => {
                 const selected = detailScreeningLang === lang;
                 return <button key={lang} className={`cx-language-option${selected ? " selected" : ""}`} onClick={() => setDetailScreeningLang(lang)} aria-pressed={selected}>
                   <span className="cx-language-radio" aria-hidden="true">{selected ? <span /> : null}</span>
-                  <strong>{lang === "all" ? "All languages" : lang}</strong>
-                  {lang === "all" && <small>Show every available language</small>}
+                  <strong>{lang}</strong>
                 </button>;
               })}
             </div>
