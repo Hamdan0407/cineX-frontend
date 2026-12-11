@@ -289,10 +289,6 @@ export default function App() {
 
         if (availabilityResult.status === "fulfilled") {
           tmdbIds = availabilityResult.value.data?.tmdbIds || [];
-          // Pre-fetch showtimes in the background so opening movie detail displays instantly
-          tmdbIds.forEach((id) => {
-            fetchShowsForTmdbMovie(Number(id), city).catch(() => {});
-          });
         }
         setCityBookableTmdbIds(new Set(tmdbIds.map((id) => Number(id))));
 
