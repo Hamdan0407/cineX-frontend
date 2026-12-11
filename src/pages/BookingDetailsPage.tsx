@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Download, MapPin, QrCode } from "lucide-react";
+import { Check, Download, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { api, downloadAuthenticatedFile, getApiErrorMessage } from "../api/apiClient";
 import type { UserBookingItem } from "./ProfilePage";
@@ -47,6 +47,11 @@ export const BookingDetailsPage: React.FC = () => {
     };
   }, [booking, bookingId]);
 
+  const formattedDate = useMemo(() => {
+    const parsed = new Date(details.date);
+    return Number.isNaN(parsed.getTime()) ? details.date : parsed.toLocaleDateString("en-IN", { weekday: "long", day: "2-digit", month: "short" });
+  }, [details.date]);
+
   const download = async () => {
     try {
       const path = booking?.ticketToken ? `/api/tickets/download/${booking.ticketToken}` : `/api/tickets/download-by-booking/${details.id}`;
@@ -60,35 +65,23 @@ export const BookingDetailsPage: React.FC = () => {
   if (!booking && !bookingId) return <div className="cx-page" style={{ padding: "3rem", textAlign: "center" }}>Booking not found.</div>;
 
   return (
-    <main className="cx-page" style={{ maxWidth: 920, paddingTop: "2rem", paddingBottom: "4rem" }}>
-      <button type="button" className="btn-outline" onClick={() => navigate(-1)} style={{ marginBottom: "2rem" }}><ArrowLeft size={16} /> Back to bookings</button>
-      <section className="cx-ticket-card" style={{ padding: "1.5rem", borderRadius: 22 }}>
-        <div style={{ display: "flex", gap: "1rem", alignItems: "center", marginBottom: "1.5rem" }}>
-          {details.poster && <img src={details.poster} alt={details.movie} style={{ width: 110, height: 160, objectFit: "cover", borderRadius: 12 }} />}
-          <div>
-            <h1 style={{ margin: 0, fontSize: "clamp(1.4rem, 3vw, 2.1rem)" }}>{details.movie}</h1>
-            <p style={{ color: "var(--text2)", margin: ".5rem 0" }}>{[details.language, "3D"].filter(Boolean).join(" • ")}</p>
-            <span className="ticket-status-badge">✓ {details.status}</span>
-          </div>
-        </div>
-        <div className="cx-ticket-grid">
-          <div><span>BOOKING ID</span><strong>CNX-{details.id}</strong></div>
-          <div><span>DATE</span><strong>{details.date}</strong></div>
-          <div><span>SHOWTIME</span><strong>{details.time}</strong></div>
-          <div><span>THEATRE</span><strong><MapPin size={13} style={{ display: "inline" }} /> {details.theatre}</strong></div>
-          <div><span>SCREEN</span><strong>{details.screen}</strong></div>
-          <div><span>TICKETS</span><strong>{details.seats.length}</strong></div>
-          <div style={{ gridColumn: "1 / -1" }}><span>SEATS</span><strong className="cx-ticket-seats">{details.seats.join(", ") || "Seat details unavailable"}</strong></div>
-          <div><span>TOTAL PAID</span><strong>₹{details.amount}</strong></div>
-        </div>
-        <div style={{ display: "flex", justifyContent: "center", margin: "1.75rem 0" }}>
-          <div style={{ background: "#fff", padding: 10, borderRadius: 12 }}><img src={details.qr} alt="Ticket QR code" style={{ width: 180, height: 180, display: "block" }} /></div>
-        </div>
-        <div style={{ display: "flex", gap: ".75rem", flexWrap: "wrap" }}>
-          <button type="button" className="btn-primary" onClick={download}><Download size={16} /> Download ticket</button>
-          <button type="button" className="btn-outline" onClick={() => toast.info("Show this QR code at the theatre entrance.")}><QrCode size={16} /> Show QR pass</button>
-        </div>
-      </section>
+    <main className="district-booking-page">
+      <div className="district-booking-header"><button type="button" onClick={() => navigate(-1)} aria-label="Back">‹</button><img src="/images/cinex-logo.png" alt="CineX" /><span className="district-avatar">{details.movie.slice(0, 1)}</span></div>
+      <div className="district-booking-content">
+        <div className="district-confirmed-icon"><Check size={30} strokeWidth={3} /></div>
+        <h1>Booking confirmed</h1>
+        <section className="district-movie-heading">
+          {details.poster && <img src={details.poster} alt={details.movie} />}
+          <div><h2>{details.movie}</h2><p>{[details.language || "English", "3D", "UA16+"].join("  |  ")}</p></div>
+        </section>
+        <section className="district-booking-card">
+          <p>Booking ID: {details.id}</p><p>Booking code: {details.token}</p>
+          <h3>{formattedDate} <span>|</span> {details.time}</h3>
+          <div className="district-ticket-row"><img src={details.qr} alt="Ticket QR code" /><div><strong>{details.screen.toUpperCase()}</strong><span>{details.seats.length} {details.seats.length === 1 ? "ticket" : "tickets"}</span><span>{details.seats.join(", ")}</span></div></div>
+          <div className="district-theatre"><MapPin size={17} /> {details.theatre}</div>
+        </section>
+        <button type="button" className="district-download" onClick={download}><Download size={21} /> Download ticket</button>
+      </div>
     </main>
   );
 };
