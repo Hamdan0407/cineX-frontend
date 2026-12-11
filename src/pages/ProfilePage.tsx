@@ -279,9 +279,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                           type="button"
                           className="btn-outline"
                           style={{ fontSize: "0.8rem", padding: "0.5rem 1rem" }}
-                          onClick={onOpenBookings}
+                          onClick={() => navigate(`/bookings/${bookingIdVal}`, { state: { booking: b } })}
                         >
-                          <QrCode size={14} /> View Ticket Pass
+                          <QrCode size={14} /> View details
                         </button>
                       </div>
                     </div>

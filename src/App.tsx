@@ -7,6 +7,7 @@ import { Routes, Route, Link, useNavigate, useLocation, Navigate } from "react-r
 import { FeaturePage } from "./pages/FeaturePage";
 import { WishlistPage } from "./pages/WishlistPage";
 import { ProfilePage } from "./pages/ProfilePage";
+import { BookingDetailsPage } from "./pages/BookingDetailsPage";
 import { WalletPage } from "./pages/WalletPage";
 import { AllMoviesPage } from "./pages/AllMoviesPage";
 import { CouponRedeemModal } from "./components/CouponRedeemModal";
@@ -2095,6 +2096,7 @@ export default function App() {
           <Route path="/profile" element={<ProfilePage wishlistCount={wishlistCount} bookings={userBookings} ticketQrUrls={ticketQrUrls} onOpenBookings={() => setIsHistoryOpen(true)} onBookMovie={m => handleMovieClick(m)} onRefreshBookings={fetchUserBookings} />} />
           <Route path="/wallet" element={<WalletPage onClaimCoupon={() => setCouponOpen(true)} />} />
           <Route path="/my-bookings" element={<ProfilePage wishlistCount={wishlistCount} bookings={userBookings} ticketQrUrls={ticketQrUrls} onOpenBookings={() => setIsHistoryOpen(true)} onBookMovie={m => handleMovieClick(m)} onRefreshBookings={fetchUserBookings} />} />
+      <Route path="/bookings/:bookingId" element={<BookingDetailsPage />} />
           <Route path="/admin/ai-analytics" element={<AiDemandDashboard />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
