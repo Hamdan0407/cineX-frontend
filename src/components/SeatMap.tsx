@@ -119,6 +119,15 @@ export function SeatMap({
       onPointerMove={(e) => {
         if (pointerStartRef.current && (Math.abs(e.clientX - pointerStartRef.current.x) > 8 || Math.abs(e.clientY - pointerStartRef.current.y) > 8)) movedRef.current = true;
       }}
+      onPointerUp={() => {
+        // Do not let a previous pan gesture suppress the next seat click.
+        pointerStartRef.current = null;
+        movedRef.current = false;
+      }}
+      onPointerCancel={() => {
+        pointerStartRef.current = null;
+        movedRef.current = false;
+      }}
     >
       <div className="cx-seat-minimap" aria-label="Auditorium navigator" onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); moveFromMinimap(e); }} onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) moveFromMinimap(e); }}>
         <div className="cx-seat-minimap-screen" />
@@ -153,7 +162,7 @@ export function SeatMap({
         }}
       >
         <TransformComponent
-          wrapperStyle={{ width: "100%", height: "100%", overflow: "hidden", touchAction: "none" }}
+          wrapperStyle={{ width: "100%", height: "100%", overflow: "visible", touchAction: "none" }}
           contentStyle={{ width: "100%", display: "flex", justifyContent: "center" }}
         >
           <div ref={contentRef} className="cx-seat-map">
@@ -176,7 +185,10 @@ export function SeatMap({
                     <div className="row-label">{rowLabel}</div>
                     <div className="seats-group">
                       {sorted.map((seat, idx) => {
-                        const live = liveSeatStatus[seat.seatNumber];
+                        // Older websocket/REST payloads used the numeric seat id,
+                        // while the initial map uses the human-readable number.
+                        // Accept both keys so held/booked updates cannot be bypassed.
+                        const live = liveSeatStatus[String(seat.seatId)] || liveSeatStatus[seat.seatNumber];
                         const isBooked = seat.status === "BOOKED" || live?.status === "BOOKED";
                         const isHeld = live?.status === "HELD" && live.userId !== currentUserId;
                         const isSelected = selectedSeatIds.has(seat.seatId);
@@ -195,17 +207,29 @@ export function SeatMap({
                             key={seat.seatId}
                             type="button"
                             disabled={disabled}
-                            onPointerDown={(e) => e.stopPropagation()}
+                            onPointerDown={(e) => {
+                              e.stopPropagation();
+                              pointerStartRef.current = { x: e.clientX, y: e.clientY };
+                              movedRef.current = false;
+                            }}
                             onPointerUp={(e) => e.stopPropagation()}
+                            onPointerCancel={() => {
+                              pointerStartRef.current = null;
+                              movedRef.current = false;
+                            }}
                             onClick={(e) => {
                               e.stopPropagation();
                               if (pointerStartRef.current) {
                                 const dx = Math.abs(e.clientX - pointerStartRef.current.x);
                                 const dy = Math.abs(e.clientY - pointerStartRef.current.y);
                                 if (dx > 8 || dy > 8 || movedRef.current) {
+                                  pointerStartRef.current = null;
+                                  movedRef.current = false;
                                   return;
                                 }
                               }
+                              pointerStartRef.current = null;
+                              movedRef.current = false;
                               onToggleSeat(seat.seatNumber, seat.price, seat.seatId);
                             }}
                             title={`${seat.seatNumber} · ${seat.seatType} · ₹${seat.price}`}
