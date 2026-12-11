@@ -213,6 +213,7 @@ export default function App() {
   const [seatsLoading,   setSeatsLoading]   = useState(false);
   const [isDetailOpen,   setIsDetailOpen]   = useState(false);
   const [isBookingMode, setIsBookingMode] = useState(false);
+  const [bookingFromBanner, setBookingFromBanner] = useState(false);
   const [trailerModalOpen, setTrailerModalOpen] = useState(false);
   const [trailerModalTitle, setTrailerModalTitle] = useState("");
   const [trailerModalUrl, setTrailerModalUrl] = useState<string | null>(null);
@@ -721,6 +722,7 @@ export default function App() {
     setSimilarMovies([]);
     setIsDetailOpen(true);
     setIsBookingMode(false);
+    setBookingFromBanner(false);
 
     if (movie.externalOnly) {
       setMovieCast(movie.externalCast || []);
@@ -775,6 +777,7 @@ export default function App() {
   const closeDetail = () => {
     setIsDetailOpen(false);
     setIsBookingMode(false);
+    setBookingFromBanner(false);
     setCurrentMovie(null);
     setDetailLoading(false);
     setDetailExtrasError("");
@@ -864,6 +867,7 @@ export default function App() {
 
   const bookMovieFromBanner = (movie: any) => {
     handleMovieClick(movie);
+    setBookingFromBanner(true);
     setIsBookingMode(true);
     window.setTimeout(() => document.getElementById("theatres-scroll-target")?.scrollIntoView({ behavior: "smooth" }), 80);
   };
@@ -2393,8 +2397,15 @@ export default function App() {
 
                   <div className={`theatres-section${isBookingMode ? "" : " detail-booking-hidden"}`} id="theatres-scroll-target" aria-hidden={!isBookingMode}>
                     <div className="detail-booking-header">
-                      <button type="button" className="detail-booking-back" onClick={() => setIsBookingMode(false)}>
-                        <ArrowLeft size={18} /> Back to movie details
+                      <button type="button" className="detail-booking-back" onClick={() => {
+                        if (bookingFromBanner) {
+                          closeDetail();
+                          navigate("/");
+                        } else {
+                          setIsBookingMode(false);
+                        }
+                      }}>
+                        <ArrowLeft size={18} /> {bookingFromBanner ? "Back to movies" : "Back to movie details"}
                       </button>
                       <div className="detail-booking-movie">
                         <img src={resolveMediaUrl(currentMovie?.poster_path, "poster")} alt="" />
