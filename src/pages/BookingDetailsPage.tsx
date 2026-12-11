@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
-import { Check, Download, LoaderCircle, MapPin } from "lucide-react";
+import { Check, Download, MapPin, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { api, downloadAuthenticatedFile, getApiErrorMessage } from "../api/apiClient";
 import type { UserBookingItem } from "./ProfilePage";
@@ -18,7 +18,7 @@ export const BookingDetailsPage: React.FC = () => {
   const [ticketReady, setTicketReady] = useState(false);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setTicketReady(true), 1150);
+    const timer = window.setTimeout(() => setTicketReady(true), 2500);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -73,9 +73,9 @@ export const BookingDetailsPage: React.FC = () => {
     <main className="district-booking-page">
       <div className="district-booking-content">
         <div className={`district-confirmed-icon${ticketReady ? " is-ready" : ""}`} aria-label={ticketReady ? "Booking confirmed" : "Creating ticket"}>
-          {ticketReady ? <Check className="district-confirmed-check" size={30} strokeWidth={3} /> : <LoaderCircle className="district-ticket-spinner" size={32} strokeWidth={2.5} />}
+          {ticketReady ? <Check className="district-confirmed-check" size={30} strokeWidth={3} /> : <Sparkles className="district-ticket-spinner" size={32} strokeWidth={2.5} />}
         </div>
-        <h1>Booking confirmed</h1>
+        <h1>{ticketReady ? "Booking confirmed" : "Preparing your ticket…"}</h1>
         <section className="district-movie-heading">
           {details.poster && <img src={details.poster} alt={details.movie} />}
           <div><h2>{details.movie}</h2><p>{[details.language || "English", "3D", "UA16+"].join("  |  ")}</p></div>
