@@ -2575,9 +2575,10 @@ export default function App() {
             <div className="cx-language-options">
               {detailLanguages.map((lang) => {
                 const selected = detailScreeningLang === lang;
+                const isOriginalLanguage = Boolean(currentMovie?.original_language) && getLangLabel(currentMovie.original_language).toLowerCase() === lang.toLowerCase();
                 return <button key={lang} className={`cx-language-option${selected ? " selected" : ""}`} onClick={() => setDetailScreeningLang(lang)} aria-pressed={selected}>
                   <span className="cx-language-radio" aria-hidden="true">{selected ? <span /> : null}</span>
-                  <strong>{lang}</strong>
+                  <strong>{lang}{isOriginalLanguage && <em className="cx-original-language-badge">Original language</em>}</strong>
                 </button>;
               })}
             </div>
