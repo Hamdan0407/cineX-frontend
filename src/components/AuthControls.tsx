@@ -1,5 +1,5 @@
 import { UserButton, useAuth, useClerk, useUser } from "@clerk/react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 
 type AuthControlsProps = {
@@ -28,6 +28,7 @@ export function AuthControls({
 }: AuthControlsProps) {
   const { isLoaded, isSignedIn } = useAuth();
   const { openSignIn } = useClerk();
+  const navigate = useNavigate();
   const [loadTimedOut, setLoadTimedOut] = useState(false);
 
   useEffect(() => {
@@ -49,8 +50,17 @@ export function AuthControls({
     }
     if (profileOnly) {
       return (
-        <div className="cx-user-menu cx-user-menu-profile-only">
-          <Link to="/profile" aria-label="Open profile">Profile</Link>
+        <div
+          className="cx-user-menu cx-user-menu-profile-only"
+          onClick={() => navigate("/profile")}
+          role="link"
+          tabIndex={0}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") navigate("/profile");
+          }}
+          aria-label="Open profile"
+          title="Open profile"
+        >
           <UserButton />
         </div>
       );

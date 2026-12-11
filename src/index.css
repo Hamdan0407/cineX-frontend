@@ -638,6 +638,7 @@ body.modal-open .cx-ai-fab{display:none!important}
 .district-style-header .district-searchbar input::placeholder{color:var(--text2)}
 .district-style-header .cx-header-actions{gap:0;margin-left:0}
 .district-style-header .cx-user-menu{color:var(--text2);gap:.8rem}
+.district-style-header .cx-user-menu-profile-only{cursor:pointer}
 .district-style-header .cx-user-menu a:hover,.district-style-header .cx-user-menu span:hover{color:var(--coral)}
 .district-style-header .cx-btn-signin{background:var(--coral);border-radius:24px;padding:.7rem 1.25rem}
 .district-style-header .cx-auth-controls .cl-userButtonBox{transform:scale(1.08)}
