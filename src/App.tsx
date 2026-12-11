@@ -2843,7 +2843,7 @@ export default function App() {
       >
         <div className="history-modal" onClick={e => e.stopPropagation()}>
           <div className="city-modal-header" style={{ padding: "1.5rem 2rem" }}>
-            <h2>🎟️ Your Ticket Vault</h2>
+            <h2>Your Ticket Vault</h2>
             <button className="btn-close-modal" onClick={() => setIsHistoryOpen(false)}>✕</button>
           </div>
 
@@ -2918,7 +2918,7 @@ export default function App() {
                     <span className="qr-id" style={{ fontWeight: 700, fontSize: "0.82rem", color: "#fff", marginTop: "0.2rem" }}>CNX-{bookingIdVal}</span>
                     {tokenVal && (
                       <span style={{ fontSize: "0.62rem", color: "var(--text-secondary)", fontFamily: "monospace", maxWidth: "150px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={tokenVal}>
-                        🎟️ {tokenVal.substring(0, 15)}...
+                        {tokenVal.substring(0, 15)}...
                       </span>
                     )}
                     <span style={{ fontSize: "0.68rem", color: "var(--success)", fontWeight: 700 }}>SECURE ENTRY PASS</span>
@@ -2926,7 +2926,7 @@ export default function App() {
                       type="button"
                       className="btn-download-pdf"
                       onClick={async () => {
-                        toast.info("📄 Generating E-Ticket PDF...", { description: `Downloading ticket CNX-${bookingIdVal}` });
+                        toast.info("Generating E-Ticket PDF...", { description: `Downloading ticket CNX-${bookingIdVal}` });
                         try {
                           const path = tokenVal
                             ? `/api/tickets/download/${tokenVal}`
