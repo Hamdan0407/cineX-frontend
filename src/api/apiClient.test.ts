@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import axios from "axios";
-import { api, clearApiAuth, configureApiAuth, getApiBaseUrl } from "./apiClient";
+import { api, clearApiAuth, configureApiAuth, getApiBaseUrl, getApiErrorMessage } from "./apiClient";
 
 describe("apiClient", () => {
   beforeEach(() => {
@@ -67,6 +67,15 @@ describe("apiClient", () => {
     const error = { isAxiosError: true, response: { status: 403, data: { message: "Access denied", status: 403 } } };
     expect(axios.isAxiosError(error)).toBe(true);
     expect(error.response?.data?.message).toBe("Access denied");
+  });
+
+  it("gives users a retry hint for rate limits, timeouts, and network failures", () => {
+    expect(getApiErrorMessage({ isAxiosError: true, response: { status: 429, data: {} } }))
+      .toContain("wait a moment");
+    expect(getApiErrorMessage({ isAxiosError: true, code: "ECONNABORTED" }))
+      .toContain("taking longer");
+    expect(getApiErrorMessage({ isAxiosError: true, code: "ERR_NETWORK" }))
+      .toContain("could not reach CineX");
   });
 });
 

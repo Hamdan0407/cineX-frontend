@@ -142,6 +142,15 @@ export function getApiErrorMessage(error: unknown, fallback = "Request failed"):
     if (typeof message === "string" && message.trim().length > 0) {
       return message;
     }
+    if (error.response?.status === 429) {
+      return "Too many requests right now. Please wait a moment and try again.";
+    }
+    if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") {
+      return "The service is taking longer than expected. Please retry in a moment.";
+    }
+    if (!error.response) {
+      return "We could not reach CineX. Check your connection and try again.";
+    }
   }
   return fallback;
 }
