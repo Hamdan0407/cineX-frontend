@@ -1734,6 +1734,7 @@ export default function App() {
           <div className="cx-header-actions">
             <div id="auth-section" className="cx-auth-controls">
               <AuthControls
+                profileOnly
                 isAdminUser={isAdminUser}
                 wishlistCount={wishlistCount}
                 onOpenTickets={() => setIsHistoryOpen(true)}
@@ -2071,9 +2072,9 @@ export default function App() {
             { title: "Resilient Circuit Breaker Catalog", subtitle: "Defensive API fallbacks ensuring 100% uptime even if external TMDB APIs go offline", badge: "Resilience", tag: "High Availability" }
           ]} />} />
           <Route path="/wishlist" element={<WishlistPage wishlist={wishlist} onRemove={removeWishlist} onBookMovie={m => handleMovieClick(m)} />} />
-          <Route path="/profile" element={<ProfilePage wishlistCount={wishlistCount} bookings={userBookings} ticketQrUrls={ticketQrUrls} onOpenBookings={() => setIsHistoryOpen(true)} onBookMovie={m => handleMovieClick(m)} onRefreshBookings={fetchUserBookings} />} />
+          <Route path="/profile" element={<ProfilePage wishlistCount={wishlistCount} bookings={userBookings} ticketQrUrls={ticketQrUrls} isAdminUser={isAdminUser} onOpenAdmin={() => setIsAdminOpen(true)} onOpenBookings={() => setIsHistoryOpen(true)} onBookMovie={m => handleMovieClick(m)} onRefreshBookings={fetchUserBookings} />} />
           <Route path="/wallet" element={<WalletPage onClaimCoupon={() => setCouponOpen(true)} />} />
-          <Route path="/my-bookings" element={<ProfilePage wishlistCount={wishlistCount} bookings={userBookings} ticketQrUrls={ticketQrUrls} onOpenBookings={() => setIsHistoryOpen(true)} onBookMovie={m => handleMovieClick(m)} onRefreshBookings={fetchUserBookings} />} />
+          <Route path="/my-bookings" element={<ProfilePage wishlistCount={wishlistCount} bookings={userBookings} ticketQrUrls={ticketQrUrls} isAdminUser={isAdminUser} onOpenAdmin={() => setIsAdminOpen(true)} onOpenBookings={() => setIsHistoryOpen(true)} onBookMovie={m => handleMovieClick(m)} onRefreshBookings={fetchUserBookings} />} />
       <Route path="/bookings/:bookingId" element={<BookingDetailsPage />} />
           <Route path="/admin/ai-analytics" element={<AiDemandDashboard />} />
           <Route path="*" element={<Navigate to="/" replace />} />

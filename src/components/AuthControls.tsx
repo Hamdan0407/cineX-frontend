@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 type AuthControlsProps = {
   compact?: boolean;
+  profileOnly?: boolean;
   isAdminUser?: boolean;
   wishlistCount?: number;
   onOpenTickets?: () => void;
@@ -19,6 +20,7 @@ const AUTH_LOAD_TIMEOUT_MS = 4000;
  */
 export function AuthControls({
   compact = false,
+  profileOnly = false,
   isAdminUser = false,
   wishlistCount = 0,
   onOpenTickets,
@@ -41,6 +43,14 @@ export function AuthControls({
     if (compact) {
       return (
         <div className="cx-auth-controls cx-auth-controls-compact">
+          <UserButton />
+        </div>
+      );
+    }
+    if (profileOnly) {
+      return (
+        <div className="cx-user-menu cx-user-menu-profile-only">
+          <Link to="/profile" aria-label="Open profile">Profile</Link>
           <UserButton />
         </div>
       );

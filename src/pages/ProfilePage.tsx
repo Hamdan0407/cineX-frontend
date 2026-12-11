@@ -36,6 +36,8 @@ interface ProfilePageProps {
   bookings: UserBookingItem[];
   ticketQrUrls?: Record<string, string>;
   onOpenBookings: () => void;
+  isAdminUser?: boolean;
+  onOpenAdmin?: () => void;
   onBookMovie?: (movie: any) => void;
   onRefreshBookings?: () => void;
 }
@@ -51,6 +53,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   bookings = [],
   ticketQrUrls = {},
   onOpenBookings,
+  isAdminUser = false,
+  onOpenAdmin,
   onBookMovie,
   onRefreshBookings
 }) => {
@@ -395,6 +399,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               { label: "Account Settings", icon: Settings, to: "/settings" },
               { label: "CineX Wallet", icon: CreditCard, to: "/wallet" },
               { label: `Wishlist (${wishlistCount})`, icon: Heart, to: "/wishlist" },
+              ...(isAdminUser && onOpenAdmin ? [{ label: "Admin Portal", icon: Settings, onClick: onOpenAdmin }] : []),
             ].map((item) => {
               const Icon = item.icon;
               const content = (
