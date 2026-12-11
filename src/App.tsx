@@ -22,7 +22,6 @@ import { hasAdminRole } from "./utils/clerkRole";
 import { MovieCard } from "./components/MovieCard";
 import { MediaCoverImage } from "./components/MediaCoverImage";
 import { VibeChart } from "./components/VibeChart";
-import { MovieCarousel } from "./components/MovieCarousel";
 import { SeatMap } from "./components/SeatMap";
 import { TrailerModal } from "./components/TrailerModal";
 import { CineXAssistantDrawer } from "./components/ai-assistant/CineXAssistantDrawer";
@@ -1946,7 +1945,7 @@ export default function App() {
                         <Link to="/movies" className="cx-see-all-link">See All &rsaquo;</Link>
                       </div>
                     </div>
-                    <MovieCarousel ariaLabel={`Now showing movies in ${currentCity}`}>
+                    <div className="cx-movie-grid district-movie-grid" role="list" aria-label={`Now showing movies in ${currentCity}`}>
                       {loading && (
                         <>
                           {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -1991,7 +1990,7 @@ export default function App() {
                           onToggleWishlist={toggleWishlist}
                         />
                       ))}
-                    </MovieCarousel>
+                    </div>
                   </section>
 
                   <section className="cx-section">
