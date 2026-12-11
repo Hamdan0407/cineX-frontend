@@ -15,7 +15,7 @@ import { useWishlist } from "./utils/useWishlist";
 import { CinexToaster } from "./components/CinexToaster";
 import { toast } from "sonner";
 import { AnimatePresence } from "framer-motion";
-import { Search, MapPin, Ticket, Sparkles, Film, Calendar, Star, Compass, Settings, Headphones, Code, Play, ArrowLeft, Lock, Shield, Download, Home, User, Tv, Trophy, Gift, X, Bookmark, ChevronRight } from "lucide-react";
+import { Search, MapPin, Ticket, Sparkles, Film, Calendar, Star, Compass, Settings, Headphones, Code, Play, ArrowLeft, Lock, Shield, Download, Home, User, Tv, Trophy, Gift, X, Bookmark, ChevronRight, ChevronDown } from "lucide-react";
 import "./index.css";
 import { AdminPortal } from "./admin/AdminPortal";
 import { hasAdminRole } from "./utils/clerkRole";
@@ -1720,18 +1720,25 @@ export default function App() {
       )}
 
       {/* ===== HEADER ===== */}
-      <header className="cx-header" ref={headerRef}>
+      <header className="cx-header district-style-header" ref={headerRef}>
         <div className="cx-header-inner">
           <CinexLogo height={34} className="cx-logo" onClick={() => { closeDetail(); closeSeats(); setIsPaymentOpen(false); setIsHistoryOpen(false); navigate("/"); }} />
-          <nav className="cx-nav">
-            <Link to="/" className={location.pathname === "/" ? "active" : ""}>Movies</Link>
-            <Link to="/events" className={location.pathname === "/events" ? "active" : ""}>Theatres</Link>
-          </nav>
-          <div className="cx-search cx-search-desktop">
-            <Search size={16} color="var(--text3)" />
+          <button className="cx-location district-location" onClick={() => setCityModalOpen(true)} aria-label="Choose location">
+            <MapPin size={22} />
+            <span className="district-location-copy">
+              <strong>{currentCity || "Select city"}</strong>
+              <small>Vellore</small>
+            </span>
+            <ChevronDown size={17} />
+          </button>
+          <div className="cx-search cx-search-desktop district-searchbar">
+            <button type="button" className="district-search-category" aria-label="Search category">
+              All <ChevronDown size={16} />
+            </button>
+            <Search size={22} />
             <input
               type="search"
-              placeholder="Search movies..."
+              placeholder="Search for movies, theatres..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               onKeyDown={e => { if (e.key === "Escape") clearSearch(); }}
@@ -1750,10 +1757,6 @@ export default function App() {
             )}
           </div>
           <div className="cx-header-actions">
-            <button className="cx-location" onClick={() => setCityModalOpen(true)}>
-              <MapPin size={16} />
-              {currentCity || "Select city"}
-            </button>
             <div id="auth-section" className="cx-auth-controls">
               <AuthControls
                 isAdminUser={isAdminUser}
@@ -1764,6 +1767,12 @@ export default function App() {
             </div>
           </div>
         </div>
+        <nav className="district-secondary-nav" aria-label="Primary navigation">
+          <Link to="/" className={location.pathname === "/" ? "active" : ""}><Home size={19} />For you</Link>
+          <Link to="/dining" className={location.pathname === "/dining" ? "active" : ""}>Dining</Link>
+          <Link to="/movies" className={location.pathname === "/movies" ? "active" : ""}>Movies</Link>
+          <Link to="/events" className={location.pathname === "/events" ? "active" : ""}>Events</Link>
+        </nav>
         {(mobileSearchOpen || searchQuery) && (
           <div className="cx-mobile-search">
             <div className="cx-search">
