@@ -28,6 +28,7 @@ export function AuthControls({
 }: AuthControlsProps) {
   const { isLoaded, isSignedIn } = useAuth();
   const { openSignIn } = useClerk();
+  const { user } = useUser();
   const navigate = useNavigate();
   const [loadTimedOut, setLoadTimedOut] = useState(false);
 
@@ -61,7 +62,9 @@ export function AuthControls({
           aria-label="Open profile"
           title="Open profile"
         >
-          <UserButton />
+          <button type="button" className="cx-profile-avatar-button" aria-label="Open profile">
+            {user?.imageUrl ? <img src={user.imageUrl} alt="" /> : <span>{(user?.firstName || user?.username || "C").slice(0, 1).toUpperCase()}</span>}
+          </button>
         </div>
       );
     }
