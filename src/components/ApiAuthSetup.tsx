@@ -16,7 +16,7 @@ export function ApiAuthSetup({ children }: ApiAuthSetupProps) {
     }
 
     configureApiAuth({
-      getToken: () => getToken(),
+      getToken: (options) => getToken(options),
       onUnauthorized: () => {
         // A token can be briefly unavailable while Clerk restores a refresh session. Protected
         // actions handle 401 responses explicitly instead of forcing a sign-in modal globally.

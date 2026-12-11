@@ -3,6 +3,7 @@ import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 declare module "axios" {
   export interface AxiosRequestConfig {
     skipAuth?: boolean;
+    authRetry?: boolean;
   }
 }
 
@@ -41,7 +42,7 @@ const API_BASE = getApiBaseUrl();
 // to wake up instead of showing a false "Unable to load" error at 15 seconds.
 const API_REQUEST_TIMEOUT_MS = 90_000;
 
-type TokenGetter = () => Promise<string | null>;
+type TokenGetter = (options?: { skipCache?: boolean }) => Promise<string | null>;
 
 let tokenGetter: TokenGetter | null = null;
 let onUnauthorized: (() => void) | null = null;
@@ -96,6 +97,20 @@ api.interceptors.response.use(
     // Public endpoints opt out of global auth side-effects (e.g. "Session expired" toast).
     if (!skipAuth) {
       if (status === 401) {
+        const originalConfig = error.config;
+        // Clerk can briefly hand the API an old token after a production
+        // instance change. Ask Clerk for a fresh token once, then replay the
+        // request instead of immediately showing a misleading sign-in error.
+        if (originalConfig && !originalConfig.authRetry && tokenGetter) {
+          originalConfig.authRetry = true;
+          return tokenGetter({ skipCache: true }).then((token) => {
+            if (token) {
+              originalConfig.headers = originalConfig.headers ?? {};
+              originalConfig.headers.Authorization = `Bearer ${token}`;
+            }
+            return api.request(originalConfig);
+          }).catch(() => Promise.reject(error));
+        }
         onUnauthorized?.();
       } else if (status === 403 && message) {
         onForbidden?.(message);
