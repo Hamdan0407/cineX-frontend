@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { Check, Download, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { api, downloadAuthenticatedFile, getApiErrorMessage } from "../api/apiClient";
@@ -13,7 +13,6 @@ const posterUrl = (path?: string) => {
 export const BookingDetailsPage: React.FC = () => {
   const { bookingId } = useParams();
   const location = useLocation();
-  const navigate = useNavigate();
   const [booking, setBooking] = useState<UserBookingItem | null>((location.state as { booking?: UserBookingItem } | null)?.booking || null);
   const [loading, setLoading] = useState(!booking);
 
@@ -66,7 +65,6 @@ export const BookingDetailsPage: React.FC = () => {
 
   return (
     <main className="district-booking-page">
-      <div className="district-booking-header"><button type="button" onClick={() => navigate(-1)} aria-label="Back">‹</button><img src="/images/cinex-logo.png" alt="CineX" /><span className="district-avatar">{details.movie.slice(0, 1)}</span></div>
       <div className="district-booking-content">
         <div className="district-confirmed-icon"><Check size={30} strokeWidth={3} /></div>
         <h1>Booking confirmed</h1>
