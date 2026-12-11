@@ -119,12 +119,13 @@ export function CitySelectorModal({
   const cards = isSearching ? searchResults : bookableCities;
   const showCards = !showSearchLoading && !showListLoading && cards.length > 0;
 
-  const handleCitySelect = (display: CityDisplay) => {
-    if (!display.cinexAvailable) {
+  const handleCitySelect = (city: string) => {
+    const display = cards.find((entry) => entry.city === city);
+    if (display && !display.cinexAvailable) {
       setComingSoonCity(display.city);
       return;
     }
-    onSelectCity(display.city);
+    onSelectCity(city);
   };
 
   return (
