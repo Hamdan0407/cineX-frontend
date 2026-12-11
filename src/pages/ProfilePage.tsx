@@ -118,7 +118,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   }
 
   return (
-    <div className="cx-page" style={{ paddingTop: "2rem", paddingBottom: "4rem" }}>
+    <div className="cx-page cx-account-page" style={{ paddingTop: "2rem", paddingBottom: "4rem" }}>
       {/* Back Button */}
       <div style={{ marginBottom: "1.5rem" }}>
         <button
@@ -154,7 +154,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
 
       <div className="cx-profile-grid">
         {/* Left Section: Bookings */}
-        <section>
+        <section className="cx-account-main">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
             <h1 className="cx-section-title" style={{ fontSize: "1.75rem", margin: 0 }}>My Bookings</h1>
             {bookings.length > 0 && (
@@ -372,7 +372,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         </section>
 
         {/* Right Sidebar: Profile & Quick Links */}
-        <aside>
+        <aside className="cx-account-sidebar">
           <h2 className="cx-section-title" style={{ fontSize: "1.1rem", marginBottom: "1rem" }}>Profile</h2>
           <div className="cx-checkout-card" style={{ marginBottom: "1.25rem", textAlign: "center", padding: "1.5rem" }}>
             <div style={{ width: 76, height: 76, margin: "0 auto 0.85rem", borderRadius: "50%", border: "2px solid var(--coral)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", background: "rgba(232,149,140,0.1)" }}>

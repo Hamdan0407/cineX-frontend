@@ -513,10 +513,26 @@ main{display:block;position:relative;z-index:0}
 /* ===== PROFILE & WISHLIST RESPONSIVE LAYOUTS ===== */
 .cx-profile-grid {
   display: grid;
-  grid-template-columns: 1fr 320px;
+  grid-template-columns: 292px minmax(0, 1fr);
   gap: 2.5rem;
   align-items: start;
 }
+.cx-account-page{max-width:1180px;padding-top:2.5rem}
+.cx-account-main{grid-column:2;grid-row:1}
+.cx-account-sidebar{grid-column:1;grid-row:1;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:1.25rem;position:sticky;top:calc(var(--cx-header-height) + 1rem)}
+.cx-account-sidebar>h2{font-size:1.05rem!important;letter-spacing:.04em!important;text-transform:none!important;color:var(--text)!important;margin-bottom:1rem!important}
+.cx-account-sidebar .cx-checkout-card{background:var(--surface2)!important;border:1px solid var(--border);border-radius:16px!important}
+.cx-account-sidebar nav a,.cx-account-sidebar nav button{border-color:transparent!important;border-radius:12px!important;background:transparent!important;color:var(--text2)!important;transition:background var(--transition),color var(--transition),border-color var(--transition)}
+.cx-account-sidebar nav a:hover,.cx-account-sidebar nav button:hover,.cx-account-sidebar nav button:first-child{background:var(--coral-dim)!important;border-color:rgba(255,61,90,.35)!important;color:var(--text)!important}
+.cx-account-sidebar nav a svg,.cx-account-sidebar nav button svg{color:var(--coral)!important}
+.cx-account-sidebar>button{border-color:var(--border-strong)!important;color:var(--text2)!important}
+.cx-account-sidebar>button:hover{border-color:var(--coral)!important;color:var(--coral)!important}
+.cx-account-main .cx-section-title{font-size:1.8rem!important;letter-spacing:-.03em!important;text-transform:none!important}
+.cx-account-main .ticket-card{background:var(--surface);border-color:var(--border);box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.cx-account-main .ticket-card:hover{border-color:rgba(255,61,90,.4)}
+.cx-account-main .ticket-title-row h3,.cx-account-main .ticket-meta-item strong{color:var(--text)!important}
+.cx-account-main .ticket-status-badge{border-radius:999px!important}
+@media(max-width:900px){.cx-account-page{padding-top:1.5rem}.cx-profile-grid{grid-template-columns:1fr;gap:1.5rem}.cx-account-main{grid-column:1;grid-row:2}.cx-account-sidebar{grid-column:1;grid-row:1;position:static}.cx-account-sidebar nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem!important}.cx-account-sidebar nav a,.cx-account-sidebar nav button{font-size:.78rem!important}}
 .cx-upcoming-ticket-card {
   display: grid;
   grid-template-columns: 110px 1fr auto;
