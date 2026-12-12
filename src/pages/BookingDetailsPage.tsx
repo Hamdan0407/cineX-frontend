@@ -1,3 +1,4 @@
+import { localTicketQr } from "../utils/ticketQr";
 import React, { useEffect, useMemo, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { Check, Download, MapPin, Sparkles } from "lucide-react";
@@ -48,7 +49,7 @@ export const BookingDetailsPage: React.FC = () => {
       status: b.bookingStatus || b.status || "CONFIRMED",
       id,
       token,
-      qr: b.ticketQrUrl || `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(token)}&color=0B0D12&bgcolor=FFFFFF`,
+      qr: b.ticketQrUrl || localTicketQr(token),
     };
   }, [booking, bookingId]);
 

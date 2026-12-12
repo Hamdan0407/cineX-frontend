@@ -4,6 +4,7 @@ declare module "axios" {
   export interface AxiosRequestConfig {
     skipAuth?: boolean;
     authRetry?: boolean;
+    authGeneration?: number;
   }
 }
 
@@ -44,6 +45,8 @@ const API_REQUEST_TIMEOUT_MS = 90_000;
 
 type TokenGetter = (options?: { skipCache?: boolean }) => Promise<string | null>;
 
+let authGeneration = 0;
+let refreshPromise: Promise<string | null> | null = null;
 let tokenGetter: TokenGetter | null = null;
 let onUnauthorized: (() => void) | null = null;
 let onForbidden: ((message: string) => void) | null = null;
@@ -53,12 +56,16 @@ export function configureApiAuth(options: {
   onUnauthorized?: () => void;
   onForbidden?: (message: string) => void;
 }) {
+  authGeneration++;
+  refreshPromise = null;
   tokenGetter = options.getToken;
   onUnauthorized = options.onUnauthorized ?? null;
   onForbidden = options.onForbidden ?? null;
 }
 
 export function clearApiAuth() {
+  authGeneration++;
+  refreshPromise = null;
   tokenGetter = null;
   onUnauthorized = null;
   onForbidden = null;
@@ -71,53 +78,74 @@ export const api = axios.create({
 });
 
 api.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
-  if (config.skipAuth || !tokenGetter) {
+  if (config.skipAuth) {
+    config.headers.delete("Authorization");
     return config;
   }
-
-  try {
-    const token = await tokenGetter();
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-  } catch {
-    // Clerk session not ready; public endpoints may still proceed without a token.
+  // Never send a Clerk credential to a caller-supplied absolute origin.
+  const base = new URL(API_BASE, window.location.origin);
+  const target = new URL(api.getUri(config), base);
+  if (target.origin !== base.origin) {
+    throw new axios.CanceledError("Authenticated API requests must use the configured API origin");
   }
-
+  if (config.authRetry) {
+    if (config.authGeneration !== authGeneration || !tokenGetter) {
+      throw new axios.CanceledError("Authentication changed before retry");
+    }
+    return config; // Keep the refreshed token rather than reading the cache again.
+  }
+  const getter = tokenGetter;
+  const generation = authGeneration;
+  config.authGeneration = generation;
+  config.headers.delete("Authorization");
+  if (getter) {
+    let token: string | null = null;
+    try {
+      token = await getter();
+    } catch {
+      // Public endpoints may proceed while Clerk restores the session.
+    }
+    if (generation !== authGeneration) {
+      throw new axios.CanceledError("Authentication changed while acquiring token");
+    }
+    if (token) config.headers.Authorization = `Bearer ${token}`;
+  }
   return config;
 });
 
 api.interceptors.response.use(
   (response) => response,
-  (error: AxiosError<{ message?: string }>) => {
+  async (error: AxiosError<{ message?: string }>) => {
     const status = error.response?.status;
     const message = error.response?.data?.message;
-    const skipAuth = error.config?.skipAuth === true;
-
-    // Public endpoints opt out of global auth side-effects (e.g. "Session expired" toast).
-    if (!skipAuth) {
+    const original = error.config;
+    if (!original?.skipAuth && original?.authGeneration === authGeneration) {
       if (status === 401) {
-        const originalConfig = error.config;
-        // Clerk can briefly hand the API an old token after a production
-        // instance change. Ask Clerk for a fresh token once, then replay the
-        // request instead of immediately showing a misleading sign-in error.
-        if (originalConfig && !originalConfig.authRetry && tokenGetter) {
-          originalConfig.authRetry = true;
-          return tokenGetter({ skipCache: true }).then((token) => {
-            if (token) {
-              originalConfig.headers = originalConfig.headers ?? {};
-              originalConfig.headers.Authorization = `Bearer ${token}`;
-            }
-            return api.request(originalConfig);
-          }).catch(() => Promise.reject(error));
+        if (!original.authRetry && tokenGetter) {
+          const generation = authGeneration;
+          const getter = tokenGetter;
+          original.authRetry = true;
+          const pending = refreshPromise ??= Promise.resolve().then(() => getter({ skipCache: true }));
+          let token: string | null = null;
+          try {
+            token = await pending;
+          } catch {
+            // Reject the original 401 and notify below when refresh fails.
+          } finally {
+            if (refreshPromise === pending) refreshPromise = null;
+          }
+          if (generation !== authGeneration) throw error;
+          if (token) {
+            original.headers.Authorization = `Bearer ${token}`;
+            return api.request(original);
+          }
         }
         onUnauthorized?.();
-      } else if (status === 403 && message) {
+      } else if (status === 403 && typeof message === "string" && message) {
         onForbidden?.(message);
       }
     }
-
-    return Promise.reject(error);
+    throw error;
   }
 );
 

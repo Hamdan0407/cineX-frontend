@@ -8,7 +8,7 @@ interface ApiAuthSetupProps {
 }
 
 export function ApiAuthSetup({ children }: ApiAuthSetupProps) {
-  const { getToken, isLoaded } = useAuth();
+  const { getToken, isLoaded, sessionId } = useAuth();
 
   useEffect(() => {
     if (!isLoaded) {
@@ -28,7 +28,7 @@ export function ApiAuthSetup({ children }: ApiAuthSetupProps) {
     });
 
     return clearApiAuth;
-  }, [getToken, isLoaded]);
+  }, [getToken, isLoaded, sessionId]);
 
   return <>{children}</>;
 }

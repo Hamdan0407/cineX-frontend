@@ -1,3 +1,4 @@
+import { localTicketQr } from "./utils/ticketQr";
 import { useClerk } from "@clerk/react";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { api, downloadAuthenticatedFile, fetchAuthenticatedBlobUrl, getApiBaseUrl, getApiErrorMessage } from "./api/apiClient";
@@ -2707,7 +2708,7 @@ export default function App() {
                   </div>
                 </div>
                 {(lastBooking.ticketQrUrl || lastBooking.ticketToken) ? (
-                  <img className="cx-ticket-qr" src={lastBooking.ticketQrUrl || `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(lastBooking.ticketToken || "")}`} alt="QR" />
+                  <img className="cx-ticket-qr" src={lastBooking.ticketQrUrl || localTicketQr(lastBooking.ticketToken || "")} alt="QR" />
                 ) : null}
                 <div className="cx-ticket-grid">
                   <div><span>THEATRE</span>{lastBooking.theatreName}</div>
@@ -2904,11 +2905,11 @@ export default function App() {
                   <div className="ticket-qr-section" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "0.35rem", minWidth: "165px" }}>
                     <div className="qr-placeholder" style={{ width: "128px", height: "128px", padding: "6px", background: "#fff", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 15px rgba(0,0,0,0.5)" }}>
                       <img
-                        src={tokenVal ? (ticketQrUrls[tokenVal] || `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(tokenVal)}&color=0B0D12&bgcolor=FFFFFF`) : `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(String(bookingIdVal))}&color=0B0D12&bgcolor=FFFFFF`}
+                        src={tokenVal ? (ticketQrUrls[tokenVal] || localTicketQr(tokenVal)) : localTicketQr(String(bookingIdVal))}
                         alt="Ticket QR"
                         style={{ width: "116px", height: "116px", display: "block", borderRadius: "4px" }}
                         onError={(e) => {
-                          (e.target as HTMLImageElement).src = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(String(bookingIdVal))}&color=0B0D12&bgcolor=FFFFFF`;
+                          (e.target as HTMLImageElement).src = localTicketQr(String(bookingIdVal));
                         }}
                       />
                     </div>

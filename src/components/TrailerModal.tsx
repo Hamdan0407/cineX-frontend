@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { isYouTubeEmbedUrl } from "../utils/trailerUrl";
 import { X } from "lucide-react";
 
 type TrailerModalProps = {
@@ -38,12 +39,14 @@ export function TrailerModal({ open, title, playbackUrl, onClose }: TrailerModal
         </div>
         <div className="trailer-modal-body">
           {playbackUrl ? (
-            playbackUrl.includes("youtube-nocookie.com/embed/") || playbackUrl.includes("youtube.com/embed/") ? (
+            isYouTubeEmbedUrl(playbackUrl) ? (
               <iframe
                 key={playbackUrl}
                 className="trailer-modal-video"
                 src={playbackUrl}
                 title={`${title} trailer`}
+                sandbox="allow-scripts allow-same-origin allow-presentation"
+                referrerPolicy="no-referrer"
                 allow="autoplay; encrypted-media"
                 allowFullScreen
               />

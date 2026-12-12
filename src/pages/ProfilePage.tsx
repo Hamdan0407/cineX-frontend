@@ -1,3 +1,4 @@
+import { localTicketQr } from "../utils/ticketQr";
 import React, { useEffect, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useUser, useClerk } from "@clerk/react";
@@ -217,8 +218,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 const bookingIdVal = b.bookingId || (b.id ? String(b.id).replace("CNX-", "") : i + 1);
                 const tokenVal = b.ticketToken || null;
                 const qrUrl = tokenVal
-                  ? (ticketQrUrls[tokenVal] || `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(tokenVal)}&color=0B0D12&bgcolor=FFFFFF`)
-                  : `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(String(bookingIdVal))}&color=0B0D12&bgcolor=FFFFFF`;
+                  ? (ticketQrUrls[tokenVal] || localTicketQr(tokenVal))
+                  : localTicketQr(String(bookingIdVal));
 
                 return (
                   <div key={bookingIdVal || i} className="ticket-card cx-upcoming-ticket-card">
